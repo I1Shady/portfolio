@@ -47,6 +47,7 @@ function Header({ theme, onToggleTheme }: { theme: "light" | "dark"; onToggleThe
       <nav className={open ? "nav-links nav-open" : "nav-links"}>
         <NavLink to="/" end onClick={() => setOpen(false)}>Home</NavLink>
         <NavLink to="/projects" onClick={() => setOpen(false)}>Projects</NavLink>
+        <button className="theme-toggle" onClick={onToggleTheme} aria-label={`Switch to ${theme === "light" ? "dark" : "light"} theme`} title={`Switch to ${theme === "light" ? "dark" : "light"} theme`}>{theme === "light" ? <Moon size={15}/> : <Sun size={15}/>}<span>{theme === "light" ? "DARK" : "LIGHT"}</span></button>
         <a href="mailto:azadiyounes8@gmail.com" className="nav-contact" onClick={() => setOpen(false)}>Let’s talk <ArrowUpRight size={14}/></a>
       </nav>
     </div>
@@ -122,5 +123,17 @@ function Projects() {
 
 export default function App() {
   const location = useLocation();
-  return <><Header/><AnimatePresence mode="wait"><motion.div key={location.pathname} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: .22 }}><Routes location={location}><Route path="/" element={<Home/>}/><Route path="/projects" element={<Projects/>}/><Route path="*" element={<Home/>}/></Routes><Footer/></motion.div></AnimatePresence></>;
+  const [theme, setTheme] = useState<"light" | "dark">(() => {
+    const saved = window.localStorage.getItem("portfolio-theme");
+    return saved === "dark" ? "dark" : "light";
+  });
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    window.localStorage.setItem("portfolio-theme", theme);
+  }, [theme]);
+
+  const toggleTheme = () => setTheme(current => current === "light" ? "dark" : "light");
+
+  return <div className="app-shell" data-theme={theme}><Header theme={theme} onToggleTheme={toggleTheme}/><AnimatePresence mode="wait"><motion.div key={location.pathname} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: .22 }}><Routes location={location}><Route path="/" element={<Home/>}/><Route path="/projects" element={<Projects/>}/><Route path="*" element={<Home/>}/></Routes><Footer/></motion.div></AnimatePresence></div>;
 }
