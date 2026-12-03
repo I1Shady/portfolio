@@ -1,6 +1,6 @@
-import { useMemo, useRef, useState, useEffect } from "react";
+import { Suspense, useMemo, useRef, useState, useEffect } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { Float, Stars } from "@react-three/drei";
+import { Float, Stars, useGLTF } from "@react-three/drei";
 import * as THREE from "three";
 import "./world.css";
 
@@ -14,23 +14,36 @@ function Mountains() {
   const peaks = useMemo(() => Array.from({ length: 22 }, (_, i) => ({ x: (i - 11) * 8, h: 5 + (i * 7 % 9), z: -35 - (i % 3) * 8 })), []);
   return <group>{peaks.map((p, i) => <mesh key={i} position={[p.x, p.h / 2 - 1, p.z]}><coneGeometry args={[7, p.h, 5]}/><meshStandardMaterial color={i % 2 ? "#30243b" : "#39253d"} flatShading/></mesh>)}</group>;
 }
-function RV() {
-  return <group position={[5, 0, -9]}>
-    <mesh position={[0, 1.45, 0]} castShadow><boxGeometry args={[4.8, 2.65, 2.2]}/><meshStandardMaterial color="#c5b9a2" roughness={0.8}/></mesh>
-    <mesh position={[0, 2.82, 0]}><boxGeometry args={[4.45, 0.12, 2.05]}/><meshStandardMaterial color="#847b70"/></mesh>
-    {[-1.45, 1.45].map(x => <mesh key={x} position={[x, 0.58, 1.12]} rotation={[Math.PI/2,0,0]}><cylinderGeometry args={[0.48,0.48,0.18,16]}/><meshStandardMaterial color="#17151a"/></mesh>)}
-    {[-0.7,0.65].map(x => <mesh key={x} position={[x,1.8,1.115]}><boxGeometry args={[0.85,0.72,0.04]}/><meshStandardMaterial color="#263344" metalness={0.35} roughness={0.2}/></mesh>)}
-    <mesh position={[2.43,1.1,0.25]}><boxGeometry args={[0.05,0.6,0.5]}/><meshStandardMaterial color="#f0c58c" emissive="#d58b42" emissiveIntensity={1.5}/></mesh>
-  </group>;
+function PolyforkModel({ url, position, rotation = [0, 0, 0], scale = 1 }: {
+  url: string;
+  position: [number, number, number];
+  rotation?: [number, number, number];
+  scale?: number;
+}) {
+  const { scene } = useGLTF(url);
+  const model = useMemo(() => scene.clone(true), [scene]);
+  return <primitive object={model} position={position} rotation={rotation} scale={scale} />;
 }
-function GasStation() {
-  return <group position={[-8,0,-12]}>
-    <mesh position={[0,2.4,0]} castShadow><boxGeometry args={[7,4.8,4]}/><meshStandardMaterial color="#342b39"/></mesh>
-    <mesh position={[0,5,0]}><boxGeometry args={[8,0.28,4.8]}/><meshStandardMaterial color="#b34bce" emissive="#8c2ba8" emissiveIntensity={2.2}/></mesh>
-    <mesh position={[-1.8,1.8,2.02]}><boxGeometry args={[1.5,2.1,0.08]}/><meshStandardMaterial color="#f4b77c" emissive="#d87b42" emissiveIntensity={1.2}/></mesh>
-    <mesh position={[2.3,1.3,2.05]}><boxGeometry args={[1.3,2.4,0.12]}/><meshStandardMaterial color="#16151d"/></mesh>
-    <mesh position={[4.8,1.1,1.4]}><boxGeometry args={[0.65,2.1,0.65]}/><meshStandardMaterial color="#d7c8ac"/></mesh>
-  </group>;
+
+const ASSETS = {
+  camperTrailer: "https://polyfork.dev/cdn/camper-trailer-b2f706.glb",
+  gasPump: "https://polyfork.dev/cdn/gas-pump-5014a8.glb",
+  motelOffice: "https://polyfork.dev/cdn/motel-office-104c3a.glb",
+  motelRooms: "https://polyfork.dev/cdn/motel-room-run-089f71.glb",
+  pumpCanopy: "https://polyfork.dev/cdn/pump-island-canopy-c3aa62.glb",
+};
+
+function RoadsideAssets() {
+  return <Suspense fallback={null}>
+    <group>
+      <PolyforkModel url={ASSETS.camperTrailer} position={[5, 0, -10]} rotation={[0, Math.PI / 2, 0]} />
+      <PolyforkModel url={ASSETS.pumpCanopy} position={[-5, 0, -12]} />
+      <PolyforkModel url={ASSETS.gasPump} position={[-7.3, 0, -11.2]} rotation={[0, Math.PI / 2, 0]} />
+      <PolyforkModel url={ASSETS.gasPump} position={[-2.8, 0, -11.2]} rotation={[0, Math.PI / 2, 0]} />
+      <PolyforkModel url={ASSETS.motelOffice} position={[-13, 0, -19]} rotation={[0, Math.PI, 0]} />
+      <PolyforkModel url={ASSETS.motelRooms} position={[-30, 0, -19]} rotation={[0, Math.PI, 0]} />
+    </group>
+  </Suspense>;
 }
 function WaterTower() {
   return <group position={[12,0,-17]}>
@@ -91,7 +104,7 @@ function Scene({ onMove }: { onMove: (moving: boolean) => void }) {
     <pointLight position={[0,8,-25]} intensity={95} distance={55} color="#c54dff"/>
     <mesh position={[0,13,-48]}><sphereGeometry args={[5,24,24]}/><meshBasicMaterial color="#f5a6bf"/></mesh>
     <Stars radius={85} depth={45} count={650} factor={3} saturation={0.25} fade speed={0.15}/>
-    <Road/><Mountains/><RV/><GasStation/><WaterTower/>
+    <Road/><Mountains/><RoadsideAssets/><WaterTower/>
     <Character onMove={onMove}/>
     <mesh rotation={[-Math.PI/2,0,0]} position={[0,-0.08,0]} receiveShadow><planeGeometry args={[200,200]}/><meshStandardMaterial color="#392b35" roughness={1}/></mesh>
     <Float speed={0.35} floatIntensity={0.08}><mesh position={[-13,3,-22]}><sphereGeometry args={[0.15,8,8]}/><meshBasicMaterial color="#c46bff"/></mesh></Float>
