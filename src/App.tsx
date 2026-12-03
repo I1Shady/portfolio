@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, NavLink, Route, Routes, useLocation } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowDownRight, ArrowUpRight, Braces, Bug,
-  Code2, Mail, Menu, Shield, Terminal, X,
+  Code2, Mail, Menu, Moon, Shield, Sun, Terminal, X,
 } from "lucide-react";
 
 const projects = [
@@ -37,7 +37,7 @@ const skills = [
   { title: "Software", text: "Developing practical applications with a focus on clarity and usability.", icon: Code2 },
 ];
 
-function Header() {
+function Header({ theme, onToggleTheme }: { theme: "light" | "dark"; onToggleTheme: () => void }) {
   const [open, setOpen] = useState(false);
   const location = useLocation();
   return <header className="site-header">
