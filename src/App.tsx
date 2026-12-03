@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, NavLink, Route, Routes, useLocation } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowUpRight, Bug, Code2, Mail, Menu, Moon, Shield, Sun, Terminal, X } from "lucide-react";
+import { ArrowUpRight, Bug, Code2, Menu, Moon, Shield, Sun, Terminal, X } from "lucide-react";
 
 const projects = [
   { n:"01", name:"TradeLog", type:"PRODUCT / FULL-STACK", year:"2026", desc:"A smart trading journal built around voice-first capture. Turn quick thoughts into structured trade records and spend less time on repetitive manual entry.", stack:["React","TypeScript","Node.js","PostgreSQL"], href:"https://github.com/I1Shady/Tradelog" },
