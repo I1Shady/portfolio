@@ -98,7 +98,18 @@ export default function App() {
   const [moving, setMoving] = useState(false);
   const [panel, setPanel] = useState<"home"|"about"|"projects"|"skills"|"contact">("home");
   return <main className="world-app">
-    <Canvas dpr={[1,1.35]} camera={{ position:[0,4,12], fov:52 }} gl={{ antialias:false, powerPreference:"high-performance" }} shadows={false}>
+    <Canvas
+      className="world-canvas"
+      style={{ position: "absolute", inset: 0, width: "100%", height: "100%", zIndex: 0 }}
+      dpr={[1,1.35]}
+      camera={{ position:[0,5,14], fov:52, near:0.1, far:180 }}
+      gl={{ antialias:false, powerPreference:"high-performance", alpha:false }}
+      shadows={false}
+      onCreated={({ camera, gl }) => {
+        camera.lookAt(0, 1, -8);
+        gl.setPixelRatio(Math.min(window.devicePixelRatio, 1.35));
+      }}
+    >
       <Scene onMove={setMoving}/>
     </Canvas>
     <header className="world-header"><a className="world-logo" href="#home">Y.A<span>.</span></a><nav>{(["home","about","projects","skills","contact"] as const).map(item=><button key={item} className={panel===item?"active":""} onClick={()=>setPanel(item)}>{item}</button>)}</nav></header>
