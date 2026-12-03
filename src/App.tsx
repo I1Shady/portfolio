@@ -1,139 +1,115 @@
-import { useEffect, useState } from "react";
-import { Link, NavLink, Route, Routes, useLocation } from "react-router-dom";
-import { AnimatePresence, motion } from "framer-motion";
-import {
-  ArrowDownRight, ArrowUpRight, Braces, Bug,
-  Code2, Mail, Menu, Moon, Shield, Sun, Terminal, X,
-} from "lucide-react";
+import { useMemo, useRef, useState, useEffect } from "react";
+import { Canvas, useFrame } from "@react-three/fiber";
+import { Float, Stars } from "@react-three/drei";
+import * as THREE from "three";
+import "./world.css";
 
-const projects = [
-  {
-    number: "01", name: "TradeLog", type: "PRODUCT / FULL-STACK",
-    description: "A smart trading journal focused on making trade reviews easier. Voice-first journaling turns quick thoughts into structured records, reducing repetitive manual entry.",
-    stack: ["React", "TypeScript", "Node.js", "PostgreSQL"],
-    status: "IN DEVELOPMENT", href: "https://github.com/I1Shady/Tradelog",
-    detail: "Designed around a practical trading workflow: capture a thought, structure the entry with language models, and review trades with a clear journal interface.",
-  },
-  {
-    number: "02", name: "PriceAlert", type: "AUTOMATION / RUST",
-    description: "A lightweight market-monitoring tool that tracks price levels and sends Telegram alerts when selected conditions are met.",
-    stack: ["Rust", "Telegram Bot API", "Market Data"],
-    status: "PERSONAL PROJECT", href: "https://github.com/I1Shady",
-    detail: "Built to make important price areas easier to monitor without keeping charts open all day.",
-  },
-  {
-    number: "03", name: "Recon Toolkit", type: "SECURITY / AUTOMATION",
-    description: "A collection of small reconnaissance utilities and scripts built to streamline repeatable parts of web security testing.",
-    stack: ["Go", "Python", "Linux"],
-    status: "ONGOING", href: "https://github.com/I1Shady",
-    detail: "Focused on practical automation, readable output, and fitting into an existing testing workflow.",
-  },
-];
-
-const skills = [
-  { title: "Web Security", text: "Web application testing, vulnerability analysis, and hands-on practice.", icon: Shield },
-  { title: "Bug Bounty", text: "Exploring real-world attack surfaces and documenting security findings.", icon: Bug },
-  { title: "Automation", text: "Building small tools that remove repetitive work from technical workflows.", icon: Terminal },
-  { title: "Software", text: "Developing practical applications with a focus on clarity and usability.", icon: Code2 },
-];
-
-function Header({ theme, onToggleTheme }: { theme: "light" | "dark"; onToggleTheme: () => void }) {
-  const [open, setOpen] = useState(false);
-  const location = useLocation();
-  return <header className="site-header">
-    <div className="nav-wrap">
-      <Link to="/" className="brand" onClick={() => setOpen(false)}><span className="brand-mark">YA<span>.</span></span><span className="brand-caption">INDEPENDENT DEVELOPER<br />& SECURITY ENTHUSIAST</span></Link>
-      <button className="mobile-toggle" onClick={() => setOpen(!open)} aria-label="Toggle navigation">{open ? <X size={20}/> : <Menu size={20}/>}</button>
-      <nav className={open ? "nav-links nav-open" : "nav-links"}>
-        <NavLink to="/" end onClick={() => setOpen(false)}>Home</NavLink>
-        <NavLink to="/projects" onClick={() => setOpen(false)}>Projects</NavLink>
-        <button className="theme-toggle" onClick={onToggleTheme} aria-label={`Switch to ${theme === "light" ? "dark" : "light"} theme`} title={`Switch to ${theme === "light" ? "dark" : "light"} theme`}>{theme === "light" ? <Moon size={15}/> : <Sun size={15}/>}<span>{theme === "light" ? "DARK" : "LIGHT"}</span></button>
-        <a href="mailto:azadiyounes8@gmail.com" className="nav-contact" onClick={() => setOpen(false)}>Let’s talk <ArrowUpRight size={14}/></a>
-      </nav>
-    </div>
-    <div className="nav-progress"><span style={{ transform: location.pathname === "/projects" ? "scaleX(1)" : "scaleX(.38)" }}/></div>
-  </header>;
+function Road() {
+  return <group position={[0, -0.02, 0]}>
+    <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[18, 180]}/><meshStandardMaterial color="#24202b" roughness={0.92}/></mesh>
+    {Array.from({ length: 28 }, (_, i) => <mesh key={i} position={[0, 0.012, 78 - i * 6]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[0.12, 2.4]}/><meshBasicMaterial color="#d5a77d"/></mesh>)}
+  </group>;
 }
-
-function Eyebrow({ children }: { children: React.ReactNode }) {
-  return <div className="eyebrow"><span className="eyebrow-dot"/>{children}</div>;
+function Mountains() {
+  const peaks = useMemo(() => Array.from({ length: 22 }, (_, i) => ({ x: (i - 11) * 8, h: 5 + (i * 7 % 9), z: -35 - (i % 3) * 8 })), []);
+  return <group>{peaks.map((p, i) => <mesh key={i} position={[p.x, p.h / 2 - 1, p.z]}><coneGeometry args={[7, p.h, 5]}/><meshStandardMaterial color={i % 2 ? "#30243b" : "#39253d"} flatShading/></mesh>)}</group>;
 }
-
-function Footer() {
-  return <footer className="footer">
-    <div className="footer-top"><span className="mono">HAVE A PROJECT IN MIND?</span><a href="mailto:azadiyounes8@gmail.com">Let’s make it useful. <ArrowUpRight size={18}/></a></div>
-    <div className="footer-bottom"><span>© {new Date().getFullYear()} Younes Azadi</span><span>BUILT WITH CURIOSITY <span className="accent">✳</span></span><div className="footer-social"><a href="https://github.com/I1Shady" target="_blank" rel="noreferrer">GitHub</a><a href="https://www.linkedin.com/" target="_blank" rel="noreferrer">LinkedIn</a><a href="mailto:azadiyounes8@gmail.com">Email</a></div></div>
-  </footer>;
+function RV() {
+  return <group position={[5, 0, -9]}>
+    <mesh position={[0, 1.45, 0]} castShadow><boxGeometry args={[4.8, 2.65, 2.2]}/><meshStandardMaterial color="#c5b9a2" roughness={0.8}/></mesh>
+    <mesh position={[0, 2.82, 0]}><boxGeometry args={[4.45, 0.12, 2.05]}/><meshStandardMaterial color="#847b70"/></mesh>
+    {[-1.45, 1.45].map(x => <mesh key={x} position={[x, 0.58, 1.12]} rotation={[Math.PI/2,0,0]}><cylinderGeometry args={[0.48,0.48,0.18,16]}/><meshStandardMaterial color="#17151a"/></mesh>)}
+    {[-0.7,0.65].map(x => <mesh key={x} position={[x,1.8,1.115]}><boxGeometry args={[0.85,0.72,0.04]}/><meshStandardMaterial color="#263344" metalness={0.35} roughness={0.2}/></mesh>)}
+    <mesh position={[2.43,1.1,0.25]}><boxGeometry args={[0.05,0.6,0.5]}/><meshStandardMaterial color="#f0c58c" emissive="#d58b42" emissiveIntensity={1.5}/></mesh>
+  </group>;
 }
-
-function Home() {
-  return <main>
-    <section className="hero section-pad">
-      <div className="hero-grid">
-        <div className="hero-copy">
-          <Eyebrow>WEB SECURITY <span className="eyebrow-slash">/</span> SOFTWARE DEVELOPMENT</Eyebrow>
-          <h1>Curious by nature.<br/><span className="muted-heading">Built to</span> <span className="highlight-word">investigate.</span></h1>
-          <p className="hero-lead">I’m Younes — I explore how web applications work, where they break, and how thoughtful software can make complex workflows simpler.</p>
-          <div className="hero-actions"><Link to="/projects" className="button button-dark">Explore projects <ArrowUpRight size={16}/></Link><a href="mailto:azadiyounes8@gmail.com" className="text-link">Get in touch <ArrowDownRight size={15}/></a></div>
-        </div>
-        <div className="hero-visual" aria-label="Abstract technical grid illustration">
-          <div className="visual-top mono"><span>FIG. 001</span><span>FIELD NOTES / 2026</span></div>
-          <div className="orbit orbit-one"/><div className="orbit orbit-two"/><div className="orbit orbit-three"/>
-          <div className="visual-cross cross-a"/><div className="visual-cross cross-b"/>
-          <div className="visual-core"><Shield size={42} strokeWidth={1}/><span>OBSERVE<br/>ANALYZE<br/>BUILD</span></div>
-          <div className="visual-coord mono">31° 32' N<br/>54° 21' E</div>
-          <div className="visual-index mono">YA / 001</div>
-          <div className="visual-bottom mono"><span>SECURITY MINDED</span><span>ENGINEERING FOCUSED</span></div>
-        </div>
-      </div>
-      <div className="hero-meta mono"><span>BASED IN IRAN · OPEN TO REMOTE COLLABORATION</span><span>SCROLL TO EXPLORE <ArrowDownRight size={13}/></span></div>
-    </section>
-
-    <section className="dark-section section-pad">
-      <div className="section-heading"><Eyebrow>WHAT I WORK ON</Eyebrow><span className="section-index mono">01 — AREAS OF FOCUS</span></div>
-      <div className="focus-grid">{skills.map((item, i) => <motion.article className="focus-card" key={item.title} initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * .08 }}><div className="focus-card-top"><item.icon size={21} strokeWidth={1.4}/><span className="mono">0{i + 1}</span></div><h3>{item.title}</h3><p>{item.text}</p><div className="focus-line"/></motion.article>)}</div>
-      <div className="dark-note"><span className="note-mark">↳</span><p>I value understanding the underlying system — not just making a tool work, but knowing why it works.</p></div>
-    </section>
-
-    <section className="about-section section-pad">
-      <div className="about-side"><Eyebrow>A LITTLE ABOUT ME</Eyebrow><span className="section-index mono">02 — APPROACH</span></div>
-      <div className="about-main"><h2>Learning by taking things apart, then building them <span className="serif-italic">better.</span></h2><p>I spend my time between web security and software development. On the security side, I practice identifying weaknesses in web applications and understanding their impact. On the development side, I build tools and products shaped by problems I run into myself.</p><p>I’m continuously learning, experimenting, and refining my approach. I prefer honest engineering over impressive-sounding labels.</p><div className="tool-list"><span className="mono">TOOLS I OFTEN REACH FOR</span><div>{["Linux", "Burp Suite", "Python", "Go", "Rust", "TypeScript", "Git"].map(t => <span key={t}>{t}</span>)}</div></div></div>
-    </section>
-
-    <section className="selected-section section-pad">
-      <div className="section-heading"><div><Eyebrow>SELECTED WORK</Eyebrow><h2>Things I’ve <span className="serif-italic">put together.</span></h2></div><Link to="/projects" className="text-link">All projects <ArrowUpRight size={15}/></Link></div>
-      <div className="selected-list">{projects.slice(0, 2).map(p => <Link to="/projects" className="selected-row" key={p.number}><span className="mono project-num">{p.number}</span><div><h3>{p.name}</h3><span className="mono project-type">{p.type}</span></div><p>{p.description}</p><ArrowUpRight className="selected-arrow" size={20}/></Link>)}</div>
-    </section>
-
-    <section className="contact-band section-pad"><div><Eyebrow>OPEN FOR CONVERSATION</Eyebrow><h2>Good work starts<br/>with a <span className="serif-italic">good question.</span></h2></div><a href="mailto:azadiyounes8@gmail.com" className="contact-circle"><Mail size={23}/><span>GET IN<br/>TOUCH</span><ArrowUpRight size={17}/></a></section>
-  </main>;
+function GasStation() {
+  return <group position={[-8,0,-12]}>
+    <mesh position={[0,2.4,0]} castShadow><boxGeometry args={[7,4.8,4]}/><meshStandardMaterial color="#342b39"/></mesh>
+    <mesh position={[0,5,0]}><boxGeometry args={[8,0.28,4.8]}/><meshStandardMaterial color="#b34bce" emissive="#8c2ba8" emissiveIntensity={2.2}/></mesh>
+    <mesh position={[-1.8,1.8,2.02]}><boxGeometry args={[1.5,2.1,0.08]}/><meshStandardMaterial color="#f4b77c" emissive="#d87b42" emissiveIntensity={1.2}/></mesh>
+    <mesh position={[2.3,1.3,2.05]}><boxGeometry args={[1.3,2.4,0.12]}/><meshStandardMaterial color="#16151d"/></mesh>
+    <mesh position={[4.8,1.1,1.4]}><boxGeometry args={[0.65,2.1,0.65]}/><meshStandardMaterial color="#d7c8ac"/></mesh>
+  </group>;
 }
-
-function Projects() {
-  return <main className="projects-page">
-    <section className="projects-hero section-pad"><Eyebrow>SELECTED WORK / EXPERIMENTS</Eyebrow><h1>Built to solve.<br/><span className="serif-italic">Made to explore.</span></h1><p>A collection of tools, experiments, and products shaped by curiosity and practical problems.</p><div className="projects-count mono">03 PROJECTS <span>— UPDATED DEC 2026</span></div></section>
-    <section className="project-catalog section-pad">{projects.map((p, i) => <motion.article className="project-card" key={p.number} initial={{ opacity: 0, y: 22 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * .08 }}>
-      <div className="project-card-head"><span className="mono">{p.number} / {p.type}</span><span className="status"><i/> {p.status}</span></div>
-      <div className="project-card-body"><div className="project-visual"><div className="project-visual-grid"/><span className="project-visual-number mono">{p.number}</span><div className="project-symbol">{i === 0 ? <Braces size={52}/> : i === 1 ? <Terminal size={52}/> : <Bug size={52}/>}</div><span className="mono project-visual-caption">Y.A / WORK LOG</span></div>
-      <div className="project-info"><h2>{p.name}</h2><p>{p.description}</p><p className="project-detail">{p.detail}</p><div className="tag-list">{p.stack.map(s => <span key={s}>{s}</span>)}</div><a href={p.href} target="_blank" rel="noreferrer" className="project-link">View project <ArrowUpRight size={16}/></a></div></div>
-    </motion.article>)}</section>
-    <section className="project-cta section-pad"><span className="mono">HAVE AN INTERESTING PROBLEM?</span><a href="mailto:azadiyounes8@gmail.com">Let’s talk about it <ArrowUpRight size={18}/></a></section>
-  </main>;
+function WaterTower() {
+  return <group position={[12,0,-17]}>
+    {[[-1,-1],[1,-1],[-1,1],[1,1]].map(([x,z],i)=><mesh key={i} position={[x*0.7,2.4,z*0.7]}><cylinderGeometry args={[0.08,0.12,4.8,6]}/><meshStandardMaterial color="#504052" metalness={0.55}/></mesh>)}
+    <mesh position={[0,5.1,0]}><cylinderGeometry args={[1.65,1.5,2.2,12]}/><meshStandardMaterial color="#574052" metalness={0.35}/></mesh>
+    <mesh position={[0,6.25,0]}><coneGeometry args={[1.7,0.45,12]}/><meshStandardMaterial color="#382b40"/></mesh>
+  </group>;
 }
-
-export default function App() {
-  const location = useLocation();
-  const [theme, setTheme] = useState<"light" | "dark">(() => {
-    const saved = window.localStorage.getItem("portfolio-theme");
-    return saved === "dark" ? "dark" : "light";
-  });
-
+function Character({ onMove }: { onMove: (moving: boolean) => void }) {
+  const root = useRef<THREE.Group>(null);
+  const keys = useRef<Record<string, boolean>>({});
+  const velocity = useRef(new THREE.Vector3());
+  const [moving, setMoving] = useState(false);
   useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    window.localStorage.setItem("portfolio-theme", theme);
-  }, [theme]);
-
-  const toggleTheme = () => setTheme(current => current === "light" ? "dark" : "light");
-
-  return <div className="app-shell" data-theme={theme}><Header theme={theme} onToggleTheme={toggleTheme}/><AnimatePresence mode="wait"><motion.div key={location.pathname} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: .22 }}><Routes location={location}><Route path="/" element={<Home/>}/><Route path="/projects" element={<Projects/>}/><Route path="*" element={<Home/>}/></Routes><Footer/></motion.div></AnimatePresence></div>;
+    const down = (e: KeyboardEvent) => { keys.current[e.key.toLowerCase()] = true; };
+    const up = (e: KeyboardEvent) => { keys.current[e.key.toLowerCase()] = false; };
+    window.addEventListener("keydown", down); window.addEventListener("keyup", up);
+    return () => { window.removeEventListener("keydown", down); window.removeEventListener("keyup", up); };
+  }, []);
+  useFrame((state, delta) => {
+    if (!root.current) return;
+    const k = keys.current;
+    const dx = Number(k.d || k.arrowright) - Number(k.a || k.arrowleft);
+    const dz = Number(k.s || k.arrowdown) - Number(k.w || k.arrowup);
+    const active = dx !== 0 || dz !== 0;
+    if (active) {
+      const direction = new THREE.Vector3(dx, 0, dz).normalize();
+      root.current.position.addScaledVector(direction, Math.min(delta, 0.04) * 5);
+      root.current.position.x = THREE.MathUtils.clamp(root.current.position.x, -12, 12);
+      root.current.position.z = THREE.MathUtils.clamp(root.current.position.z, -22, 12);
+      root.current.rotation.y = Math.atan2(direction.x, direction.z);
+    }
+    const bob = active ? Math.sin(state.clock.elapsedTime * 10) * 0.045 : Math.sin(state.clock.elapsedTime * 1.8) * 0.012;
+    root.current.position.y = bob;
+    if (active !== moving) { setMoving(active); onMove(active); }
+    const target = new THREE.Vector3(root.current.position.x + 0.5, 4.2, root.current.position.z + 8.5);
+    state.camera.position.lerp(target, 1 - Math.exp(-delta * 3.2));
+    state.camera.lookAt(root.current.position.x, 1.2, root.current.position.z - 1.5);
+  });
+  return <group ref={root} position={[0,0,4]}>
+    <group position={[0,0.9,0]}>
+      <mesh position={[0,0.7,0]} castShadow><capsuleGeometry args={[0.43,0.8,4,8]}/><meshStandardMaterial color="#24212a" roughness={0.95}/></mesh>
+      <mesh position={[0,1.62,0]} castShadow><sphereGeometry args={[0.34,12,10]}/><meshStandardMaterial color="#c68e70" roughness={0.9}/></mesh>
+      <mesh position={[0,1.9,0]} castShadow><sphereGeometry args={[0.37,12,8,0,Math.PI*2,0,Math.PI*0.48]}/><meshStandardMaterial color="#17151c" roughness={1}/></mesh>
+      <mesh position={[0,2.02,0]}><cylinderGeometry args={[0.37,0.37,0.12,12]}/><meshStandardMaterial color="#17151c"/></mesh>
+      {[-0.25,0.25].map(x=><mesh key={x} position={[x,-0.05,0]} castShadow><capsuleGeometry args={[0.14,0.65,3,6]}/><meshStandardMaterial color="#17151c"/></mesh>)}
+      {[-0.48,0.48].map(x=><mesh key={x} position={[x,0.72,0]} rotation={[0,0,x*0.25]} castShadow><capsuleGeometry args={[0.13,0.7,3,6]}/><meshStandardMaterial color="#29232d"/></mesh>)}
+      {[-0.25,0.25].map(x=><mesh key={x} position={[x,-0.48,0.16]} castShadow><boxGeometry args={[0.27,0.12,0.48]}/><meshStandardMaterial color="#b7a49a"/></mesh>)}
+    </group>
+  </group>;
+}
+function Scene({ onMove }: { onMove: (moving: boolean) => void }) {
+  return <>
+    <color attach="background" args={["#160f24"]}/><fog attach="fog" args={["#24162f", 18, 68]}/>
+    <ambientLight intensity={0.7}/><directionalLight position={[-8,14,8]} intensity={2.1} color="#ffc18d"/>
+    <pointLight position={[0,8,-25]} intensity={95} distance={55} color="#c54dff"/>
+    <mesh position={[0,13,-48]}><sphereGeometry args={[5,24,24]}/><meshBasicMaterial color="#f5a6bf"/></mesh>
+    <Stars radius={85} depth={45} count={650} factor={3} saturation={0.25} fade speed={0.15}/>
+    <Road/><Mountains/><RV/><GasStation/><WaterTower/>
+    <Character onMove={onMove}/>
+    <mesh rotation={[-Math.PI/2,0,0]} position={[0,-0.08,0]} receiveShadow><planeGeometry args={[200,200]}/><meshStandardMaterial color="#392b35" roughness={1}/></mesh>
+    <Float speed={0.35} floatIntensity={0.08}><mesh position={[-13,3,-22]}><sphereGeometry args={[0.15,8,8]}/><meshBasicMaterial color="#c46bff"/></mesh></Float>
+  </>;
+}
+export default function App() {
+  const [moving, setMoving] = useState(false);
+  const [panel, setPanel] = useState<"home"|"about"|"projects"|"skills"|"contact">("home");
+  return <main className="world-app">
+    <Canvas dpr={[1,1.35]} camera={{ position:[0,4,12], fov:52 }} gl={{ antialias:false, powerPreference:"high-performance" }} shadows={false}>
+      <Scene onMove={setMoving}/>
+    </Canvas>
+    <header className="world-header"><a className="world-logo" href="#home">Y.A<span>.</span></a><nav>{(["home","about","projects","skills","contact"] as const).map(item=><button key={item} className={panel===item?"active":""} onClick={()=>setPanel(item)}>{item}</button>)}</nav></header>
+    <section className="world-copy">
+      <span className="world-kicker">HEY, I'M</span><h1>Younes <em>Azadi</em></h1><p className="world-role">Developer <b>/</b> Trader <b>/</b> Dreamer</p>
+      <p className="world-description">{panel==="home" ? "Building useful things, breaking boundaries, and exploring the unknown." : panel==="about" ? "I work across web security, software development, and practical automation." : panel==="projects" ? "TradeLog · PriceAlert · Recon Toolkit" : panel==="skills" ? "Web security · Rust · Go · Python · TypeScript · Linux" : "Have an interesting project? Let's talk."}</p>
+      <button className="world-cta" onClick={()=>setPanel(panel==="home"?"projects":"home")}>{panel==="home"?"EXPLORE MY WORLD":"BACK TO HOME"} <span>↗</span></button>
+    </section>
+    <div className="world-controls"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> MOVE</span><span>↗ LOOK AROUND</span><span className="movement-state">{moving?"WALKING":"IDLE"}</span></div>
+    <div className="world-scroll">SCROLL TO EXPLORE <i/></div>
+    <div className="world-vignette"/>
+  </main>;
 }
