@@ -42,7 +42,6 @@ function WaterTower() {
 function Character({ onMove }: { onMove: (moving: boolean) => void }) {
   const root = useRef<THREE.Group>(null);
   const keys = useRef<Record<string, boolean>>({});
-  const velocity = useRef(new THREE.Vector3());
   const [moving, setMoving] = useState(false);
   useEffect(() => {
     const down = (e: KeyboardEvent) => { keys.current[e.key.toLowerCase()] = true; };
