@@ -2,8 +2,8 @@ import { useState } from "react";
 import { Link, NavLink, Route, Routes, useLocation } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  ArrowDownRight, ArrowRight, ArrowUpRight, Braces, Bug, Check,
-  Code2, Github, Linkedin, Mail, Menu, Shield, Terminal, X,
+  ArrowDownRight, ArrowUpRight, Braces, Bug,
+  Code2, Mail, Menu, Shield, Terminal, X,
 } from "lucide-react";
 
 const projects = [
