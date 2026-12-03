@@ -52,8 +52,11 @@ function Character({ onMove }: { onMove: (moving: boolean) => void }) {
   useFrame((state, delta) => {
     if (!root.current) return;
     const k = keys.current;
-    const dx = Number(k.d || k.arrowright) - Number(k.a || k.arrowleft);
-    const dz = Number(k.s || k.arrowdown) - Number(k.w || k.arrowup);
+    // Coerce key states to booleans before converting to numbers.
+    // Number(undefined) is NaN, which previously made the character move
+    // continuously and poisoned the camera position even when no key was pressed.
+    const dx = Number(!!(k.d || k.arrowright)) - Number(!!(k.a || k.arrowleft));
+    const dz = Number(!!(k.s || k.arrowdown)) - Number(!!(k.w || k.arrowup));
     const active = dx !== 0 || dz !== 0;
     if (active) {
       const direction = new THREE.Vector3(dx, 0, dz).normalize();
