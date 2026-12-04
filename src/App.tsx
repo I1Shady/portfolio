@@ -4,10 +4,25 @@ import { Float, Stars, useGLTF } from "@react-three/drei";
 import * as THREE from "three";
 import "./world.css";
 
-function Road() {
-  return <group position={[0, -0.02, 0]}>
-    <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[18, 180]}/><meshStandardMaterial color="#24202b" roughness={0.92}/></mesh>
-    {Array.from({ length: 28 }, (_, i) => <mesh key={i} position={[0, 0.012, 78 - i * 6]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[0.12, 2.4]}/><meshBasicMaterial color="#d5a77d"/></mesh>)}
+function Railway() {
+  const sleepers = useMemo(() => Array.from({ length: 112 }, (_, i) => 82 - i * 1.55), []);
+  return <group>
+    <mesh position={[0, -0.04, -5]} rotation={[-Math.PI / 2, 0, 0]}>
+      <planeGeometry args={[5.2, 190]}/>
+      <meshStandardMaterial color="#302a32" roughness={1}/>
+    </mesh>
+    {sleepers.map((z, i) => <mesh key={i} position={[0, 0.055, z]}>
+      <boxGeometry args={[3.15, 0.14, 0.34]}/>
+      <meshStandardMaterial color={i % 3 === 0 ? "#725344" : "#554039"} roughness={0.96}/>
+    </mesh>)}
+    {[-0.86, 0.86].map((x) => <group key={x} position={[x, 0.19, -5]}>
+      <mesh><boxGeometry args={[0.15, 0.22, 190]}/><meshStandardMaterial color="#a8a5a2" metalness={0.72} roughness={0.34}/></mesh>
+      <mesh position={[0, 0.125, 0]}><boxGeometry args={[0.27, 0.055, 190]}/><meshStandardMaterial color="#c0bbb4" metalness={0.78} roughness={0.28}/></mesh>
+    </group>)}
+    <mesh position={[0, -0.015, -5]} rotation={[-Math.PI / 2, 0, 0]}>
+      <planeGeometry args={[15, 190]}/>
+      <meshBasicMaterial color="#211a25"/>
+    </mesh>
   </group>;
 }
 function Mountains() {
@@ -101,10 +116,10 @@ function Scene({ onMove }: { onMove: (moving: boolean) => void }) {
   return <>
     <color attach="background" args={["#160f24"]}/><fog attach="fog" args={["#24162f", 18, 68]}/>
     <ambientLight intensity={0.7}/><directionalLight position={[-8,14,8]} intensity={2.1} color="#ffc18d"/>
-    <pointLight position={[0,8,-25]} intensity={95} distance={55} color="#c54dff"/>
+    <pointLight position={[0,8,-25]} intensity={28} distance={42} color="#c54dff"/>
     <mesh position={[0,13,-48]}><sphereGeometry args={[5,24,24]}/><meshBasicMaterial color="#f5a6bf"/></mesh>
-    <Stars radius={85} depth={45} count={650} factor={3} saturation={0.25} fade speed={0.15}/>
-    <Road/><Mountains/><RoadsideAssets/><WaterTower/>
+    <Stars radius={85} depth={45} count={260} factor={3} saturation={0.25} fade speed={0.15}/>
+    <Railway/><Mountains/><RoadsideAssets/><WaterTower/>
     <Character onMove={onMove}/>
     <mesh rotation={[-Math.PI/2,0,0]} position={[0,-0.08,0]} receiveShadow><planeGeometry args={[200,200]}/><meshStandardMaterial color="#392b35" roughness={1}/></mesh>
     <Float speed={0.35} floatIntensity={0.08}><mesh position={[-13,3,-22]}><sphereGeometry args={[0.15,8,8]}/><meshBasicMaterial color="#c46bff"/></mesh></Float>
@@ -117,13 +132,13 @@ export default function App() {
     <Canvas
       className="world-canvas"
       style={{ position: "absolute", inset: 0, width: "100%", height: "100%", zIndex: 0 }}
-      dpr={[1,1.35]}
+      dpr={[1,1.15]}
       camera={{ position:[0,5,14], fov:52, near:0.1, far:180 }}
       gl={{ antialias:false, powerPreference:"high-performance", alpha:false }}
       shadows={false}
       onCreated={({ camera, gl }) => {
         camera.lookAt(0, 1, -8);
-        gl.setPixelRatio(Math.min(window.devicePixelRatio, 1.35));
+        gl.setPixelRatio(Math.min(window.devicePixelRatio, 1.15));
       }}
     >
       <Scene onMove={setMoving}/>
