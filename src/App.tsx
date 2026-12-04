@@ -1,17 +1,24 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { ContactShadows, Environment, RoundedBox, Sparkles } from "@react-three/drei";
+import { ContactShadows, RoundedBox, Sparkles } from "@react-three/drei";
 import * as THREE from "three";
 import "./world.css";
 
 const V = THREE.MathUtils;
 type V3 = [number, number, number];
 
-function Neon({position, size=[4,.5,.08], color="#ff55d6"}:{position:V3;size?:V3;color?:string}) {
+function Neon({position, size=[4,.5,.08], color="#ff55d6", label="DESERT FUEL"}:{position:V3;size?:V3;color?:string;label?:string}) {
+  const sign=useMemo(()=>{
+    const canvas=document.createElement("canvas");canvas.width=1024;canvas.height=160;
+    const ctx=canvas.getContext("2d")!;ctx.clearRect(0,0,1024,160);
+    ctx.font="800 94px Manrope, Arial";ctx.textAlign="center";ctx.textBaseline="middle";
+    ctx.shadowColor=color;ctx.shadowBlur=22;ctx.fillStyle="#fff0fa";ctx.fillText(label,512,82);
+    const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;return texture;
+  },[color,label]);
   return <group position={position}>
     <mesh><boxGeometry args={size}/><meshStandardMaterial color="#241225" metalness={.5} roughness={.35}/></mesh>
-    <mesh position={[0,0,size[2]*.58]}><boxGeometry args={[size[0]-.12,size[1]-.12,.025]}/><meshBasicMaterial color={color}/></mesh>
-    <pointLight position={[0,0,.35]} color={color} intensity={3.5} distance={8}/>
+    <mesh position={[0,0,size[2]*.58]}><planeGeometry args={[size[0]-.18,size[1]-.12]}/><meshBasicMaterial map={sign} transparent toneMapped={false}/></mesh>
+    <pointLight position={[0,0,.45]} color={color} intensity={3.5} distance={9}/>
   </group>;
 }
 
@@ -113,7 +120,7 @@ function Building() {
     <mesh position={[0,3.35,4.25]} castShadow><boxGeometry args={[15.8,.22,1.25]}/><meshStandardMaterial color="#24202b" metalness={.3}/></mesh>
     {[-6.9,-2.3,2.3,6.9].map(x=><group key={x} position={[x,2.15,4.2]}><mesh castShadow><cylinderGeometry args={[.09,.12,3.7,12]}/><meshStandardMaterial color="#29222d" metalness={.5}/></mesh><mesh position={[0,1.72,.05]}><boxGeometry args={[.18,.12,.25]}/><meshStandardMaterial color="#d8a1b6" emissive="#df70b4" emissiveIntensity={.5}/></mesh></group>)}
     <mesh position={[0,4.65,4.15]}><boxGeometry args={[5.7,.85,.25]}/><meshStandardMaterial color="#1c1524" metalness={.3}/></mesh>
-    <Neon position={[0,4.66,4.3]} size={[5.3,.57,.06]} color="#ff62d1"/>
+    <Neon position={[0,4.66,4.3]} size={[5.3,.57,.06]} color="#ff62d1" label="DESERT FUEL"/>
     <mesh position={[0,.55,4.25]}><boxGeometry args={[2.05,2.4,.22]}/><meshStandardMaterial color="#241c27" roughness={.4}/></mesh>
     <mesh position={[0,.58,4.39]}><boxGeometry args={[1.7,2.05,.035]}/><meshStandardMaterial color="#a85d68" emissive="#db795f" emissiveIntensity={.4}/></mesh>
     <mesh position={[0,.55,4.42]}><boxGeometry args={[.07,2.05,.04]}/><meshStandardMaterial color="#2a202b"/></mesh>
@@ -210,6 +217,18 @@ function UtilityPole({position}:{position:V3}) {
   </group>;
 }
 
+function UtilityWire({from,to}:{from:V3;to:V3}) {
+  const geometry=useMemo(()=>{
+    const curve=new THREE.CatmullRomCurve3([
+      new THREE.Vector3(...from),
+      new THREE.Vector3((from[0]+to[0])*.5,(from[1]+to[1])*.5-.85,(from[2]+to[2])*.5),
+      new THREE.Vector3(...to)
+    ]);
+    return new THREE.TubeGeometry(curve,24,.025,6,false);
+  },[from,to]);
+  return <mesh geometry={geometry}><meshStandardMaterial color="#211c28" metalness={.25} roughness:.85/></mesh>;
+}
+
 function Character({hero,walking}:{hero:React.RefObject<THREE.Group>;walking:boolean}) {
   const leftLeg=useRef<THREE.Group>(null),rightLeg=useRef<THREE.Group>(null),leftArm=useRef<THREE.Group>(null),rightArm=useRef<THREE.Group>(null),body=useRef<THREE.Group>(null);
   useFrame((s)=>{
@@ -255,10 +274,9 @@ function Scene({hero,walking}:{hero:React.RefObject<THREE.Group>;walking:boolean
     <Terrain/><MountainRange/><Asphalt/><Building/>
     <Pump position={[-18.5,0,-5]}/><Pump position={[-10,0,-5]}/>
     <RV/><Sedan/><WaterTower/><Windmill/>
-    <UtilityPole position={[-30,0,-13]}/><UtilityPole position={[-2,0,-29]}/><UtilityPole position={[27,0,-19]}/>
+    <UtilityPole position={[-30,0,-13]}/><UtilityPole position={[-2,0,-29]}/><UtilityPole position={[27,0,-19]}/><UtilityWire from={[-30,8,-13]} to={[-2,8,-29]}/><UtilityWire from={[-2,8,-29]} to={[27,8,-19]}/>
     <Character hero={hero} walking={walking}/>
     <ContactShadows position={[0,-.015,7]} opacity={.55} scale={16} blur={2.8} far={5}/>
-    <Environment preset="sunset" environmentIntensity={.22}/>
   </>;
 }
 
