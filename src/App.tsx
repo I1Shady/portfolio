@@ -9,6 +9,9 @@ const V = THREE.MathUtils;
 const JESSE_MODEL_URL = new URL("../GLB/jesse_pinkman_rugged_in_plaid.glb", import.meta.url).href;
 const BENCH_MODEL_URL = new URL("../GLB/better_call_saul_bench.glb", import.meta.url).href;
 const ASPHALT_MODEL_URL = new URL("../GLB/asphalt_wet_flat_-_pbr_seamless.glb", import.meta.url).href;
+const FLEETWOOD_MODEL_URL = new URL("../GLB/fleetwood_bounder_-_breaking_bad.glb", import.meta.url).href;
+const FOLIAGE_MODEL_URL = new URL("../GLB/overgrown_train_station_foliage_-_grass_clump_1.glb", import.meta.url).href;
+const BUSH_MODEL_URL = new URL("../GLB/real_bush.glb", import.meta.url).href;
 type V3 = [number, number, number];
 
 function Neon({position, size=[4,.5,.08], color="#ff55d6", label="DESERT FUEL"}:{position:V3;size?:V3;color?:string;label?:string}) {
@@ -170,28 +173,76 @@ function Pump({position}:{position:V3}) {
 }
 
 function RV() {
-  return <group position={[12,0,-10]} rotation={[0,-.08,0]}>
-    <RoundedBox args={[8.4,3.25,3.05]} radius={.3} smoothness={5} position={[0,2.05,0]} castShadow receiveShadow><meshStandardMaterial color="#c6c1b6" roughness={.48} metalness={.12}/></RoundedBox>
-    <RoundedBox args={[8.48,.5,3.1]} radius={.12} smoothness={4} position={[0,.62,0]}><meshStandardMaterial color="#282832" metalness={.35} roughness={.48}/></RoundedBox>
-    <mesh position={[0,1.12,1.55]}><boxGeometry args={[7.9,.12,.045]}/><meshStandardMaterial color="#b65364" emissive="#a33b62" emissiveIntensity={.3}/></mesh>
-    <mesh position={[0,1.4,1.58]}><boxGeometry args={[7.9,.12,.045]}/><meshStandardMaterial color="#302e38"/></mesh>
-    {[-2.8,-.9,1.1,2.9].map(x=><group key={x} position={[x,2.32,1.55]}>
-      <mesh><boxGeometry args={[1.2,.9,.09]}/><meshStandardMaterial color="#302b39" metalness={.4}/></mesh>
-      <mesh position={[0,0,.06]}><boxGeometry args={[1.02,.72,.035]}/><meshPhysicalMaterial color="#6e8292" metalness={.62} roughness={.16} transparent opacity={.8}/></mesh>
-      <mesh position={[0,-.47,.08]}><boxGeometry args={[1.2,.09,.08]}/><meshStandardMaterial color="#b5a99d"/></mesh>
-    </group>)}
-    <mesh position={[3.62,1.95,1.58]}><boxGeometry args={[.85,2.25,.12]}/><meshStandardMaterial color="#b6aea3" roughness={.45}/></mesh>
-    <mesh position={[3.62,1.95,1.66]}><boxGeometry args={[.57,1.6,.035]}/><meshStandardMaterial color="#6d8491" metalness={.55} roughness={.2}/></mesh>
-    <mesh position={[0,3.73,-.1]}><boxGeometry args={[1.2,.22,1.1]}/><meshStandardMaterial color="#77747a"/></mesh>
-    <mesh position={[-3.4,3.7,0]}><cylinderGeometry args={[.28,.32,.24,16]}/><meshStandardMaterial color="#33313a"/></mesh>
-    {[-2.55,2.65].map(x=><group key={x} position={[x,.65,1.48]}><mesh><cylinderGeometry args={[.66,.66,.28,32]}/><meshStandardMaterial color="#12131a" roughness={.9}/></mesh><mesh position={[0,0,.17]}><cylinderGeometry args={[.34,.34,.045,24]}/><meshStandardMaterial color="#aaa6a4" metalness={.8} roughness={.25}/></mesh><mesh position={[0,0,.2]}><cylinderGeometry args={[.1,.1,.05,16]}/><meshStandardMaterial color="#34323b" metalness={.7}/></mesh></group>)}
-    <mesh position={[-4.25,1.3,0]}><boxGeometry args={[.08,.4,2.4]}/><meshStandardMaterial color="#33313a"/></mesh>
-    <mesh position={[4.2,1.25,0]}><boxGeometry args={[.15,.35,2.4]}/><meshStandardMaterial color="#33313a"/></mesh>
-    <mesh position={[0,.18,0]}><boxGeometry args={[8.5,.15,3.2]}/><meshStandardMaterial color="#15151c"/></mesh>
-    <pointLight position={[0,2,1.9]} color="#ff9d78" intensity={2} distance={8}/>
-  </group>;
+  const { scene } = useGLTF(FLEETWOOD_MODEL_URL);
+  const model = useMemo(() => {
+    const clone = cloneSkeleton(scene) as THREE.Group;
+    const bounds = new THREE.Box3().setFromObject(clone);
+    const size = bounds.getSize(new THREE.Vector3());
+    const center = bounds.getCenter(new THREE.Vector3());
+    const horizontalLength = Math.max(size.x, size.z, .001);
+    const scale = 8.6 / horizontalLength;
+    clone.scale.setScalar(scale);
+    clone.position.set(-center.x * scale, -bounds.min.y * scale, -center.z * scale);
+    clone.traverse((object) => {
+      if ((object as THREE.Mesh).isMesh) {
+        const mesh = object as THREE.Mesh;
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+      }
+    });
+    return clone;
+  }, [scene]);
+  return <group position={[12,0,-10]} rotation={[0,-.08,0]}><primitive object={model}/></group>;
 }
 
+function Vegetation() {
+  const { scene: foliageScene } = useGLTF(FOLIAGE_MODEL_URL);
+  const { scene: bushScene } = useGLTF(BUSH_MODEL_URL);
+  const plants = useMemo(() => {
+    const placements: Array<{x:number;z:number;scale:number;rotation:number;kind:"foliage"|"bush"}> = [
+      {x:-25,z:-38,scale:2.6,rotation:.2,kind:"foliage"},
+      {x:-21,z:-31,scale:2.1,rotation:1.4,kind:"foliage"},
+      {x:25,z:-42,scale:2.5,rotation:-.5,kind:"foliage"},
+      {x:29,z:-28,scale:2.2,rotation:2.1,kind:"foliage"},
+      {x:-28,z:-2,scale:2.3,rotation:2.7,kind:"foliage"},
+      {x:27,z:2,scale:2.4,rotation:.8,kind:"foliage"},
+      {x:-23,z:13,scale:1.9,rotation:1.8,kind:"foliage"},
+      {x:24,z:15,scale:2.1,rotation:-1.2,kind:"foliage"},
+      {x:-22,z:-22,scale:1.35,rotation:.4,kind:"bush"},
+      {x:-25,z:-16,scale:1.15,rotation:2.2,kind:"bush"},
+      {x:25,z:-20,scale:1.25,rotation:-.8,kind:"bush"},
+      {x:29,z:-12,scale:1.1,rotation:1.6,kind:"bush"},
+      {x:-24,z:6,scale:1.3,rotation:2.8,kind:"bush"},
+      {x:24,z:8,scale:1.2,rotation:.1,kind:"bush"},
+      {x:-17,z:-35,scale:1.1,rotation:1.1,kind:"bush"},
+      {x:18,z:-36,scale:1.25,rotation:-1.9,kind:"bush"}
+    ];
+    return placements.map((placement, index) => {
+      const source = placement.kind === "foliage" ? foliageScene : bushScene;
+      const clone = cloneSkeleton(source) as THREE.Group;
+      const bounds = new THREE.Box3().setFromObject(clone);
+      const size = bounds.getSize(new THREE.Vector3());
+      const height = Math.max(size.y, .001);
+      const targetHeight = placement.kind === "foliage" ? 2.8 : 1.65;
+      const scale = targetHeight / height * placement.scale;
+      clone.scale.setScalar(scale);
+      clone.position.set(0, -bounds.min.y * scale, 0);
+      clone.traverse((object) => {
+        if ((object as THREE.Mesh).isMesh) {
+          const mesh = object as THREE.Mesh;
+          mesh.castShadow = true;
+          mesh.receiveShadow = true;
+        }
+      });
+      return { clone, ...placement, key: index };
+    });
+  }, [foliageScene, bushScene]);
+  return <group>{plants.map((plant) =>
+    <group key={plant.key} position={[plant.x,0,plant.z]} rotation={[0,plant.rotation,0]}>
+      <primitive object={plant.clone}/>
+    </group>
+  )}</group>;
+}
 function Sedan() {
   return <group position={[-5,0,4]} rotation={[0,.18,0]}>
     <RoundedBox args={[4.8,.78,2.02]} radius={.28} smoothness={5} position={[0,1.03,0]} castShadow><meshPhysicalMaterial color="#171a24" metalness={.82} roughness={.22} clearcoat={1}/></RoundedBox>
@@ -347,7 +398,7 @@ function Scene({hero,walking}:{hero:React.RefObject<THREE.Group>;walking:boolean
     <pointLight position={[0,7,9]} color="#ff9a6d" intensity={12} distance={25}/>
     <Terrain/><MountainRange/><Asphalt/><Building/>
     <Pump position={[-18.5,0,-5]}/><Pump position={[-10,0,-5]}/>
-    <RV/><Sedan/><BenchProp/><WaterTower/><Windmill/>
+    <RV/><Vegetation/><Sedan/><BenchProp/><WaterTower/><Windmill/>
     <UtilityPole position={[-30,0,-13]}/><UtilityPole position={[-2,0,-29]}/><UtilityPole position={[27,0,-19]}/><UtilityWire from={[-30,8,-13]} to={[-2,8,-29]}/><UtilityWire from={[-2,8,-29]} to={[27,8,-19]}/>
     <Character hero={hero} walking={walking}/>
     <ContactShadows position={[0,-.015,7]} opacity={.55} scale={16} blur={2.8} far={5}/>
@@ -377,6 +428,9 @@ function CameraRig({hero,keys,look,zoom,setWalking}:{hero:React.RefObject<THREE.
 useGLTF.preload(JESSE_MODEL_URL);
 useGLTF.preload(BENCH_MODEL_URL);
 useGLTF.preload(ASPHALT_MODEL_URL);
+useGLTF.preload(FLEETWOOD_MODEL_URL);
+useGLTF.preload(FOLIAGE_MODEL_URL);
+useGLTF.preload(BUSH_MODEL_URL);
 
 function World() {
   const [walking,setWalking]=useState(false);
