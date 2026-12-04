@@ -176,7 +176,7 @@ function Sedan() {
     <mesh position={[1.15,1.15,.99]}><boxGeometry args={[.38,.22,.045]}/><meshStandardMaterial color="#f2d4b0" emissive="#ffb56f" emissiveIntensity={1.5}/></mesh>
     <mesh position={[1.15,1.15,-.99]}><boxGeometry args={[.38,.22,.045]}/><meshStandardMaterial color="#ed4268" emissive="#d52c52" emissiveIntensity={1.1}/></mesh>
     <mesh position={[1.5,.78,0]}><boxGeometry args={[.08,.28,1.45]}/><meshStandardMaterial color="#a6a2a3" metalness={.8}/></mesh>
-    {[-1.55,1.45].flatMap(x=>[-.96,.96].map(z=><group key={x+"-"+z} position={[x,.68,z]} rotation={[Math.PI/2,0,0]}><mesh><cylinderGeometry args={[.58,.58,.25,32]}/><meshStandardMaterial color="#101117" roughness={.95}/></mesh><mesh position={[0,0,.15]}><cylinderGeometry args={[.31,.31,.05,24]}/><meshStandardMaterial color="#a6a4a8" metalness={.85} roughness={.2}/></mesh><mesh position={[0,0,.19]}><cylinderGeometry args={[.1,.1,.055,16]}/><meshStandardMaterial color="#272832" metalness={.6}/></mesh></group>)))}
+    {[-1.55,1.45].flatMap(x=>[-.96,.96].map(z=><group key={x+"-"+z} position={[x,.68,z]} rotation={[Math.PI/2,0,0]}><mesh><cylinderGeometry args={[.58,.58,.25,32]}/><meshStandardMaterial color="#101117" roughness={.95}/></mesh><mesh position={[0,0,.15]}><cylinderGeometry args={[.31,.31,.05,24]}/><meshStandardMaterial color="#a6a4a8" metalness={.85} roughness={.2}/></mesh><mesh position={[0,0,.19]}><cylinderGeometry args={[.1,.1,.055,16]}/><meshStandardMaterial color="#272832" metalness={.6}/></mesh></group>))}
     <mesh position={[0,.32,0]}><boxGeometry args={[4.3,.16,1.65]}/><meshStandardMaterial color="#12131a" metalness={.5}/></mesh>
   </group>;
 }
