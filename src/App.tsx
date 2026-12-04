@@ -210,7 +210,7 @@ function Scene({onMove}:{onMove:(v:boolean)=>void}) {
     <pointLight position={[11,6,-13]} color="#d24eff" intensity={32} distance={28}/>
     <pointLight position={[0,3,7]} color="#ff8d4e" intensity={16} distance={22}/>
     <Stars radius={120} depth={70} count={900} factor={4} saturation={.45} fade speed={.12}/>
-    <Moon/><Hills/><Building/><GasPumps/><RV/><Sedan/><WaterTower/><Windmill/>
+    <CloudBank/><Moon/><Hills/><Building/><GasPumps/><RV/><Sedan/><WaterTower/><Windmill/>
     <UtilityPole x={-2} z={-28}/><UtilityPole x={-3} z={-8}/>
     <WetRoad/><Shrubs/><Character onMove={onMove}/>
   </>;
