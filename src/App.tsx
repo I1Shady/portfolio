@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { Stars } from "@react-three/drei";
+import { Stars, Text } from "@react-three/drei";
 import * as THREE from "three";
 import "./world.css";
 
@@ -89,6 +89,7 @@ function WaterTower() {
     <mesh position={[0,7.85,0]}><cylinderGeometry args={[2.12,2.12,.13,20]}/><meshStandardMaterial color="#302632"/></mesh>
     <mesh position={[0,8.05,0]}><coneGeometry args={[2.15,.5,20]}/><meshStandardMaterial color="#332638"/></mesh>
     <mesh position={[0,6.4,2.02]}><boxGeometry args={[2.6,.75,.05]}/><meshStandardMaterial color="#2a1e2d"/></mesh>
+    <Text position={[0,6.42,2.08]} fontSize={.28} color="#e5b4dc" anchorX="center" anchorY="middle" textAlign="center" lineHeight={.9}>Better{"\n"}Call{"\n"}Saul!</Text>
     <Neon position={[0,6.45,2.06]} size={[2.4,.045,.025]} color="#b15bca" intensity={1.1}/>
     <mesh position={[0,8.5,0]}><cylinderGeometry args={[.045,.045,1,8]}/><meshStandardMaterial color="#8a7b86" metalness=.8/></mesh>
   </group>;
@@ -118,7 +119,7 @@ function Hills() {
   const shapes=useMemo(()=>Array.from({length:18},(_,i)=>({x:(i-9)*9,h:8+(i*13)%10,z:-42-(i%3)*5})),[]);
   return <group>{shapes.map((p,i)=><mesh key={i} position={[p.x,p.h/2-1,p.z]} rotation={[0,(i%2)*.3,0]}><coneGeometry args={[8,p.h,6]}/><meshStandardMaterial color={i%2?"#21192e":"#30203a"} flatShading roughness=1/></mesh>)}</group>;
 }
-function Moon() {
+function CloudBank() {\n  const clouds=[[-23,13,-37,1],[-17,16,-42,1.2],[-10,14,-48,1.5],[20,12,-43,1.2],[26,15,-38,1.4],[2,18,-55,1.7]] as const;\n  return <group>{clouds.map(([x,y,z,s],i)=><group key={i} position={[x,y,z]} scale={s}>{Array.from({length:6},(_,j)=><mesh key={j} position={[(j-2.5)*1.5,Math.sin(j*1.7)*.7,(j%2)*.7]} scale={[1.8,1.1,1.4]}><sphereGeometry args={[1,20,14]}/><meshBasicMaterial color={i%2?"#59265f":"#743078"} transparent opacity={.22} depthWrite={false}/></mesh>)}</group>)}</group>;\n}\nfunction Moon() {
   return <group position={[11,15,-46]}>
     <mesh><sphereGeometry args={[3.1,64,48]}/><meshStandardMaterial color="#f7b7d4" emissive="#ef86ba" emissiveIntensity=.6 roughness=1/></mesh>
     <mesh scale={1.12}><sphereGeometry args={[3.1,32,24]}/><meshBasicMaterial color="#e86db8" transparent opacity=.09 side={THREE.BackSide}/></mesh>
