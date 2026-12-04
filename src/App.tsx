@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { ContactShadows, RoundedBox, Sparkles, useGLTF } from "@react-three/drei";
-import { SkeletonUtils } from "three-stdlib";
+import { SkeletonUtils } from "three/addons/utils/SkeletonUtils.js";
 import * as THREE from "three";
 import "./world.css";
 
