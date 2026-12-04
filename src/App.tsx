@@ -12,6 +12,8 @@ const ASPHALT_MODEL_URL = new URL("../GLB/asphalt_wet_flat_-_pbr_seamless.glb", 
 const FLEETWOOD_MODEL_URL = new URL("../GLB/fleetwood_bounder_-_breaking_bad.glb", import.meta.url).href;
 const FOLIAGE_MODEL_URL = new URL("../GLB/overgrown_train_station_foliage_-_grass_clump_1.glb", import.meta.url).href;
 const BUSH_MODEL_URL = new URL("../GLB/real_bush.glb", import.meta.url).href;
+const MOON_MODEL_URL = new URL("../GLB/moon.glb", import.meta.url).href;
+const ROCK_MODEL_URL = new URL("../GLB/rock.glb", import.meta.url).href;
 type V3 = [number, number, number];
 
 function Neon({position, size=[4,.5,.08], color="#ff55d6", label="DESERT FUEL"}:{position:V3;size?:V3;color?:string;label?:string}) {
@@ -27,6 +29,21 @@ function Neon({position, size=[4,.5,.08], color="#ff55d6", label="DESERT FUEL"}:
     <mesh position={[0,0,size[2]*.58]}><planeGeometry args={[size[0]-.18,size[1]-.12]}/><meshBasicMaterial map={sign} transparent toneMapped={false}/></mesh>
     <pointLight position={[0,0,.45]} color={color} intensity={3.5} distance={9}/>
   </group>;
+}
+
+function MoonModel() {
+  const { scene } = useGLTF(MOON_MODEL_URL);
+  const model = useMemo(() => {
+    const clone = cloneSkeleton(scene) as THREE.Group;
+    const bounds = new THREE.Box3().setFromObject(clone);
+    const size = bounds.getSize(new THREE.Vector3());
+    const center = bounds.getCenter(new THREE.Vector3());
+    const scale = 10.4 / Math.max(size.x, size.y, size.z, .001);
+    clone.scale.setScalar(scale);
+    clone.position.set(-center.x * scale, -center.y * scale, -center.z * scale);
+    return clone;
+  }, [scene]);
+  return <group position={[18,25,-105]}><primitive object={model}/><pointLight color="#df8bc8" intensity={90} distance={180}/></group>;
 }
 
 function Sky() {
@@ -47,11 +64,7 @@ function Sky() {
   return <group>
     <mesh scale={[-1,1,1]}><sphereGeometry args={[190,48,32]}/><meshBasicMaterial map={texture} side={THREE.BackSide} depthWrite={false}/></mesh>
     <points><bufferGeometry><bufferAttribute attach="attributes-position" args={[stars,3]}/></bufferGeometry><pointsMaterial color="#fff0fa" size={.42} sizeAttenuation transparent opacity={.8}/></points>
-    <group position={[18,25,-105]}>
-      <mesh><sphereGeometry args={[5.2,48,48]}/><meshStandardMaterial color="#ffd5dc" emissive="#ef86ba" emissiveIntensity={.5} roughness={1}/></mesh>
-      <mesh scale={1.18}><sphereGeometry args={[5.2,32,32]}/><meshBasicMaterial color="#ee78c4" transparent opacity={.08} side={THREE.BackSide}/></mesh>
-      <pointLight color="#df8bc8" intensity={90} distance={180}/>
-    </group>
+    <MoonModel/>
     <Sparkles count={85} scale={[100,35,100]} size={2.2} speed={.12} opacity={.5} color="#f4c6ff"/>
   </group>;
 }
@@ -387,6 +400,36 @@ function BenchProp() {
   return <group position={[-8.5,0,-2.5]} rotation={[0,-.18,0]}><primitive object={model}/></group>;
 }
 
+function RockScatter() {
+  const { scene } = useGLTF(ROCK_MODEL_URL);
+  const rocks = useMemo(() => {
+    const placements = [
+      [-31,-42,.9],[-27,-34,.65],[-30,-25,1.05],[-26,-8,.75],[-31,5,.9],
+      [-27,17,.7],[-19,-45,.8],[-14,-39,.55],[19,-45,.75],[25,-36,1.05],
+      [31,-30,.7],[29,-5,.9],[31,11,.65],[23,19,.85],[15,-40,.6],
+      [-32,-16,.55],[-20,8,.7],[20,5,.8],[27,16,.55],[-29,24,.7]
+    ] as const;
+    return placements.map(([x,z,scale], index) => {
+      const clone = cloneSkeleton(scene) as THREE.Group;
+      const bounds = new THREE.Box3().setFromObject(clone);
+      const size = bounds.getSize(new THREE.Vector3());
+      const factor = scale / Math.max(size.y, .001);
+      clone.scale.setScalar(factor);
+      clone.position.set(0,-bounds.min.y*factor,0);
+      clone.rotation.y = index * 1.73;
+      clone.traverse((object) => {
+        if ((object as THREE.Mesh).isMesh) {
+          const mesh = object as THREE.Mesh;
+          mesh.castShadow = true;
+          mesh.receiveShadow = true;
+        }
+      });
+      return {clone,x,z,index};
+    });
+  },[scene]);
+  return <group>{rocks.map((rock)=><group key={rock.index} position={[rock.x,0,rock.z]}><primitive object={rock.clone}/></group>)}</group>;
+}
+
 function Scene({hero,walking}:{hero:React.RefObject<THREE.Group>;walking:boolean}) {
   return <>
     <Sky/><fog attach="fog" args={["#4d2c4a",48,155]}/>
@@ -398,7 +441,7 @@ function Scene({hero,walking}:{hero:React.RefObject<THREE.Group>;walking:boolean
     <pointLight position={[0,7,9]} color="#ff9a6d" intensity={12} distance={25}/>
     <Terrain/><MountainRange/><Asphalt/><Building/>
     <Pump position={[-18.5,0,-5]}/><Pump position={[-10,0,-5]}/>
-    <RV/><Vegetation/><Sedan/><BenchProp/><WaterTower/><Windmill/>
+    <RV/><Vegetation/><RockScatter/><Sedan/><BenchProp/><WaterTower/><Windmill/>
     <UtilityPole position={[-30,0,-13]}/><UtilityPole position={[-2,0,-29]}/><UtilityPole position={[27,0,-19]}/><UtilityWire from={[-30,8,-13]} to={[-2,8,-29]}/><UtilityWire from={[-2,8,-29]} to={[27,8,-19]}/>
     <Character hero={hero} walking={walking}/>
     <ContactShadows position={[0,-.015,7]} opacity={.55} scale={16} blur={2.8} far={5}/>
@@ -431,6 +474,8 @@ useGLTF.preload(ASPHALT_MODEL_URL);
 useGLTF.preload(FLEETWOOD_MODEL_URL);
 useGLTF.preload(FOLIAGE_MODEL_URL);
 useGLTF.preload(BUSH_MODEL_URL);
+useGLTF.preload(MOON_MODEL_URL);
+useGLTF.preload(ROCK_MODEL_URL);
 
 function World() {
   const [walking,setWalking]=useState(false);
