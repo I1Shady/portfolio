@@ -100,7 +100,7 @@ function Windmill() {
     <mesh position={[0,5,0]}><cylinderGeometry args={[.12,.34,10,8]}/><meshStandardMaterial color="#28222f" metalness=.65 roughness=.5/></mesh>
     <group ref={rotor} position={[0,9.5,.12]}>
       <mesh><cylinderGeometry args={[.35,.35,.4,12]}/><meshStandardMaterial color="#302b37" metalness=.7/></mesh>
-      {Array.from({length:12},(_,i)=><mesh key={i} position={[0,2.2,0]} rotation={[0,0,i*Math.PI/6]}><boxGeometry args={[.32,4.1,.09]}/><meshStandardMaterial color="#27232f" metalness=.5/></mesh>)}
+      {Array.from({length:12},(_,i)=><group key={i} rotation={[0,0,i*Math.PI/6]}><mesh position={[0,2.2,0]}><boxGeometry args={[.32,4.1,.09]}/><meshStandardMaterial color="#27232f" metalness=.5/></mesh></group>)}
     </group>
     <mesh position={[0,9.5,-.4]} rotation={[0,0,Math.PI/2]}><boxGeometry args={[.3,3,.18]}/><meshStandardMaterial color="#28232f"/></mesh>
   </group>;
@@ -122,7 +122,7 @@ function Moon() {
   return <group position={[11,15,-46]}>
     <mesh><sphereGeometry args={[3.1,64,48]}/><meshStandardMaterial color="#f7b7d4" emissive="#ef86ba" emissiveIntensity=.6 roughness=1/></mesh>
     <mesh scale={1.12}><sphereGeometry args={[3.1,32,24]}/><meshBasicMaterial color="#e86db8" transparent opacity=.09 side={THREE.BackSide}/></mesh>
-    <pointLight color="#d68cda" intensity=110 distance:85 decay=2/>
+    <pointLight color="#d68cda" intensity=110 distance={85} decay=2/>
   </group>;
 }
 function WetRoad() {
