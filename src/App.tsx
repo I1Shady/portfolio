@@ -150,7 +150,7 @@ function RV() {
     <RoundedBox args={[8.48,.5,3.1]} radius={.12} smoothness={4} position={[0,.62,0]}><meshStandardMaterial color="#282832" metalness={.35} roughness={.48}/></RoundedBox>
     <mesh position={[0,1.12,1.55]}><boxGeometry args={[7.9,.12,.045]}/><meshStandardMaterial color="#b65364" emissive="#a33b62" emissiveIntensity={.3}/></mesh>
     <mesh position={[0,1.4,1.58]}><boxGeometry args={[7.9,.12,.045]}/><meshStandardMaterial color="#302e38"/></mesh>
-    {[-2.8,-.9,1.1,2.9].map((x,i)=><group key={x} position={[x,2.32,1.55]}>
+    {[-2.8,-.9,1.1,2.9].map(x=><group key={x} position={[x,2.32,1.55]}>
       <mesh><boxGeometry args={[1.2,.9,.09]}/><meshStandardMaterial color="#302b39" metalness={.4}/></mesh>
       <mesh position={[0,0,.06]}><boxGeometry args={[1.02,.72,.035]}/><meshPhysicalMaterial color="#6e8292" metalness={.62} roughness={.16} transparent opacity={.8}/></mesh>
       <mesh position={[0,-.47,.08]}><boxGeometry args={[1.2,.09,.08]}/><meshStandardMaterial color="#b5a99d"/></mesh>
@@ -169,7 +169,7 @@ function RV() {
 
 function Sedan() {
   return <group position={[-5,0,4]} rotation={[0,.18,0]}>
-    <RoundedBox args={[4.8,.78,2.02]} radius={.28} smoothness={5} position={[0,1.03,0]} castShadow><meshStandardMaterial color="#171a24" metalness={.82} roughness={.22} clearcoat={1}/></RoundedBox>
+    <RoundedBox args={[4.8,.78,2.02]} radius={.28} smoothness={5} position={[0,1.03,0]} castShadow><meshPhysicalMaterial color="#171a24" metalness={.82} roughness={.22} clearcoat={1}/></RoundedBox>
     <RoundedBox args={[2.7,.86,1.8]} radius={.35} smoothness={6} position={[-.25,1.72,0]} castShadow><meshStandardMaterial color="#252a37" metalness={.55} roughness={.18}/></RoundedBox>
     <mesh position={[-.25,1.72,.92]}><boxGeometry args={[2.25,.62,.045]}/><meshPhysicalMaterial color="#617987" metalness={.8} roughness={.12} transparent opacity={.78}/></mesh>
     <mesh position={[-.25,1.72,-.92]}><boxGeometry args={[2.25,.62,.045]}/><meshPhysicalMaterial color="#617987" metalness={.8} roughness={.12} transparent opacity={.78}/></mesh>
