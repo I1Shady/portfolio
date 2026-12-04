@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { ContactShadows, RoundedBox, Sparkles, useGLTF } from "@react-three/drei";
-import { SkeletonUtils } from "three/addons/utils/SkeletonUtils.js";
+import { clone as cloneSkeleton } from "three/addons/utils/SkeletonUtils.js";
 import * as THREE from "three";
 import "./world.css";
 
@@ -257,7 +257,7 @@ function UtilityWire({from,to}:{from:V3;to:V3}) {
 function Character({hero,walking}:{hero:React.RefObject<THREE.Group>;walking:boolean}) {
   const { scene, animations } = useGLTF(JESSE_MODEL_URL);
   const model = useMemo(() => {
-    const clone = SkeletonUtils.clone(scene) as THREE.Group;
+    const clone = cloneSkeleton(scene) as THREE.Group;
     const bounds = new THREE.Box3().setFromObject(clone);
     const size = bounds.getSize(new THREE.Vector3());
     const center = bounds.getCenter(new THREE.Vector3());
@@ -318,7 +318,7 @@ function Character({hero,walking}:{hero:React.RefObject<THREE.Group>;walking:boo
 function BenchProp() {
   const { scene } = useGLTF(BENCH_MODEL_URL);
   const model = useMemo(() => {
-    const clone = SkeletonUtils.clone(scene) as THREE.Group;
+    const clone = cloneSkeleton(scene) as THREE.Group;
     const bounds = new THREE.Box3().setFromObject(clone);
     const size = bounds.getSize(new THREE.Vector3());
     const center = bounds.getCenter(new THREE.Vector3());
