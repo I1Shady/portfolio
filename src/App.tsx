@@ -226,7 +226,7 @@ function UtilityWire({from,to}:{from:V3;to:V3}) {
     ]);
     return new THREE.TubeGeometry(curve,24,.025,6,false);
   },[from,to]);
-  return <mesh geometry={geometry}><meshStandardMaterial color="#211c28" metalness={.25} roughness:.85/></mesh>;
+  return <mesh geometry={geometry}><meshStandardMaterial color="#211c28" metalness={.25} roughness={.85}/></mesh>;
 }
 
 function Character({hero,walking}:{hero:React.RefObject<THREE.Group>;walking:boolean}) {
