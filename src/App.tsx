@@ -89,9 +89,7 @@ function WaterTower() {
     <mesh position={[0,7.85,0]}><cylinderGeometry args={[2.12,2.12,.13,20]}/><meshStandardMaterial color="#302632"/></mesh>
     <mesh position={[0,8.05,0]}><coneGeometry args={[2.15,.5,20]}/><meshStandardMaterial color="#332638"/></mesh>
     <mesh position={[0,6.4,2.02]}><boxGeometry args={[2.6,.75,.05]}/><meshStandardMaterial color="#2a1e2d"/></mesh>
-    <Text position={[0,6.42,2.08]} fontSize={.28} color="#e5b4dc" anchorX="center" anchorY="middle" textAlign="center" lineHeight={.9}>Better{"
-"}Call{"
-"}Saul!</Text>
+    <Text position={[0,6.42,2.08]} fontSize={.28} color="#e5b4dc" anchorX="center" anchorY="middle" textAlign="center" lineHeight={.9}>Better{"\n"}Call{"\n"}Saul!</Text>
     <Neon position={[0,6.45,2.06]} size={[2.4,.045,.025]} color="#b15bca" intensity={1.1}/>
     <mesh position={[0,8.5,0]}><cylinderGeometry args={[.045,.045,1,8]}/><meshStandardMaterial color="#8a7b86" metalness=.8/></mesh>
   </group>;
