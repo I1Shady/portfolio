@@ -19,7 +19,7 @@ function Person({walking,hero}:{walking:boolean;hero:React.RefObject<THREE.Vecto
  const ref=useRef<THREE.Group>(null); const {scene,animations}=useGLTF(A.person); const {actions}=useAnimations(animations,ref);
  useFrame(()=>{if(ref.current)ref.current.position.copy(hero.current)});
  useEffect(()=>{const names=walking?["walk","Walk"]:["idle","Idle"];const action=names.map(n=>actions[n]).find(Boolean)||Object.values(actions)[0];Object.values(actions).forEach(a=>a?.fadeOut(.15));action?.reset().fadeIn(.2).play();return()=>{action?.fadeOut(.15)}},[actions,walking]);
- return <group ref={ref} position={[0,0,4]} rotation={[0,Math.PI,0]}><primitive object={scene}/></group>;
+ return <group ref={ref} position={[0,0,4]}><primitive object={scene}/></group>;
 }
 function Ground(){
  const tex=useMemo(()=>{const c=document.createElement("canvas");c.width=512;c.height=512;const x=c.getContext("2d")!;x.fillStyle="#17131d";x.fillRect(0,0,512,512);let s=42;const r=()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296};for(let i=0;i<18000;i++){const n=35+Math.floor(r()*55);x.fillStyle="rgba("+n+","+(n-4)+","+(n+8)+","+r()*.18+")";x.fillRect(r()*512,r()*512,1+r()*2,1+r()*2)}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(3,5);return t},[]);
