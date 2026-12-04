@@ -1,10 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { ContactShadows, RoundedBox, Sparkles } from "@react-three/drei";
+import { ContactShadows, RoundedBox, Sparkles, useGLTF } from "@react-three/drei";
+import { SkeletonUtils } from "three-stdlib";
 import * as THREE from "three";
 import "./world.css";
 
 const V = THREE.MathUtils;
+const JESSE_MODEL_URL = new URL("../GLB/jesse_pinkman_rugged_in_plaid.glb", import.meta.url).href;
+const BENCH_MODEL_URL = new URL("../GLB/better_call_saul_bench.glb", import.meta.url).href;
+const ASPHALT_MODEL_URL = new URL("../GLB/asphalt_wet_flat_-_pbr_seamless.glb", import.meta.url).href;
 type V3 = [number, number, number];
 
 function Neon({position, size=[4,.5,.08], color="#ff55d6", label="DESERT FUEL"}:{position:V3;size?:V3;color?:string;label?:string}) {
@@ -88,16 +92,37 @@ function Terrain() {
 }
 
 function Asphalt() {
-  const map=useMemo(()=>{
-    const c=document.createElement("canvas");c.width=1024;c.height=1024;const ctx=c.getContext("2d")!;
-    ctx.fillStyle="#171821";ctx.fillRect(0,0,1024,1024);let seed=17;const r=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
-    for(let i=0;i<65000;i++){const n=35+Math.floor(r()*60);ctx.fillStyle="rgba("+n+","+n+","+Math.min(110,n+15)+","+(.08+r()*.13)+")";ctx.fillRect(r()*1024,r()*1024,1+r()*2,1+r()*2)}
-    for(let i=0;i<95;i++){ctx.strokeStyle="rgba(210,160,205,"+r()*.1+")";ctx.lineWidth=.5+r()*1.5;ctx.beginPath();const x=r()*1024,y=r()*1024;ctx.moveTo(x,y);ctx.lineTo(x+(r()-.5)*60,y+(r()-.5)*18);ctx.stroke()}
-    const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,7);t.colorSpace=THREE.SRGBColorSpace;return t;
-  },[]);
+  const { scene: asphaltScene } = useGLTF(ASPHALT_MODEL_URL);
+  const asphaltMaterial = useMemo(() => {
+    let sourceMaterial: THREE.Material | undefined;
+    asphaltScene.traverse((object) => {
+      if (!sourceMaterial && (object as THREE.Mesh).isMesh) {
+        const mesh = object as THREE.Mesh;
+        sourceMaterial = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
+      }
+    });
+    const material = sourceMaterial?.clone() ?? new THREE.MeshStandardMaterial({ color: "#292832", roughness: .28, metalness: .45 });
+    if (material instanceof THREE.MeshStandardMaterial) {
+      material.color.set("#aaa4b2");
+      material.roughness = .28;
+      material.metalness = .42;
+      for (const texture of [material.map, material.normalMap, material.roughnessMap, material.metalnessMap]) {
+        if (texture) {
+          texture.wrapS = THREE.RepeatWrapping;
+          texture.wrapT = THREE.RepeatWrapping;
+          texture.repeat.set(2, 7);
+          texture.needsUpdate = true;
+        }
+      }
+    }
+    return material;
+  }, [asphaltScene]);
   const puddles=useMemo(()=>Array.from({length:38},(_,i)=>({x:(i*83%430)/10-21.5,z:(i*59%940)/10-47,sx:.7+(i*7%22)/10,sz:.3+(i*11%13)/10,rot:i*.37})),[]);
   return <group>
-    <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.06,-29]} receiveShadow><planeGeometry args={[48,116]}/><meshStandardMaterial map={map} color="#a6a0ad" roughness={.23} metalness={.48}/></mesh>
+    <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.06,-29]} receiveShadow>
+      <planeGeometry args={[48,116]}/>
+      <primitive object={asphaltMaterial} attach="material"/>
+    </mesh>
     {puddles.map((p,i)=><mesh key={i} position={[p.x,-.045,p.z]} rotation={[-Math.PI/2,0,p.rot]} scale={[p.sx,p.sz,1]}><circleGeometry args={[1,48]}/><meshPhysicalMaterial color={i%3===0?"#ad69a6":"#67506f"} roughness={.09} metalness={.72} clearcoat={1} clearcoatRoughness={.04} transparent opacity={.5}/></mesh>)}
     {[-5.7,5.7].map(x=><mesh key={x} position={[x,-.035,-30]} rotation={[-Math.PI/2,0,0]}><planeGeometry args={[.13,112]}/><meshBasicMaterial color="#d7a4be" transparent opacity={.24}/></mesh>)}
     {Array.from({length:13},(_,i)=><mesh key={"dash"+i} position={[0,-.025,20-i*8]} rotation={[-Math.PI/2,0,0]}><planeGeometry args={[.12,3.2]}/><meshBasicMaterial color="#d9c2ad" transparent opacity={.24}/></mesh>)}
@@ -230,36 +255,85 @@ function UtilityWire({from,to}:{from:V3;to:V3}) {
 }
 
 function Character({hero,walking}:{hero:React.RefObject<THREE.Group>;walking:boolean}) {
-  const leftLeg=useRef<THREE.Group>(null),rightLeg=useRef<THREE.Group>(null),leftArm=useRef<THREE.Group>(null),rightArm=useRef<THREE.Group>(null),body=useRef<THREE.Group>(null);
-  useFrame((s)=>{
-    const swing=walking?Math.sin(s.clock.elapsedTime*10)*.52:Math.sin(s.clock.elapsedTime*1.5)*.025;
-    if(leftLeg.current)leftLeg.current.rotation.x=swing;
-    if(rightLeg.current)rightLeg.current.rotation.x=-swing;
-    if(leftArm.current)leftArm.current.rotation.x=-swing*.65-.08;
-    if(rightArm.current)rightArm.current.rotation.x=swing*.65-.08;
-    if(body.current){body.current.position.y=walking?Math.abs(Math.sin(s.clock.elapsedTime*10))*.045:Math.sin(s.clock.elapsedTime*1.5)*.018;body.current.rotation.z=walking?Math.sin(s.clock.elapsedTime*5)*.025:0;}
+  const { scene, animations } = useGLTF(JESSE_MODEL_URL);
+  const model = useMemo(() => {
+    const clone = SkeletonUtils.clone(scene) as THREE.Group;
+    const bounds = new THREE.Box3().setFromObject(clone);
+    const size = bounds.getSize(new THREE.Vector3());
+    const center = bounds.getCenter(new THREE.Vector3());
+    const scale = 2.25 / Math.max(size.y, .001);
+    clone.scale.setScalar(scale);
+    clone.position.set(-center.x * scale, -bounds.min.y * scale, -center.z * scale);
+    clone.traverse((object) => {
+      if ((object as THREE.Mesh).isMesh) {
+        const mesh = object as THREE.Mesh;
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+      }
+    });
+    return clone;
+  }, [scene]);
+  const mixer = useMemo(() => new THREE.AnimationMixer(model), [model]);
+  const walkClip = useMemo(() => animations.find((clip) => /walk|run/i.test(clip.name)), [animations]);
+  const idleClip = useMemo(() => animations.find((clip) => /idle|stand/i.test(clip.name)), [animations]);
+  const bones = useMemo(() => {
+    const found: Array<{ bone: THREE.Bone; kind: "arm" | "leg"; side: number; baseX: number }> = [];
+    model.traverse((object) => {
+      if (object.type !== "Bone") return;
+      const name = object.name.toLowerCase();
+      const kind = /upper.?arm|arm_l|arm_r|leftarm|rightarm|thigh|upper.?leg|upleg|leg_l|leg_r/.test(name)
+        ? (/arm|shoulder/.test(name) ? "arm" : "leg")
+        : null;
+      if (!kind) return;
+      const side = /left|_l\b|\.l\b/.test(name) ? -1 : /right|_r\b|\.r\b/.test(name) ? 1 : 0;
+      found.push({ bone: object as THREE.Bone, kind, side, baseX: (object as THREE.Bone).rotation.x });
+    });
+    return found;
+  }, [model]);
+  useEffect(() => {
+    const clip = walking ? walkClip : idleClip;
+    if (!clip) return;
+    const action = mixer.clipAction(clip);
+    action.reset().fadeIn(.22).play();
+    return () => { action.fadeOut(.18); };
+  }, [mixer, walking, walkClip, idleClip]);
+  useFrame((state, delta) => {
+    mixer.update(delta);
+    if (!walkClip && bones.length) {
+      const phase = state.clock.elapsedTime * 8.5;
+      for (const item of bones) {
+        const offset = item.side === 0 ? 0 : item.side > 0 ? Math.PI : 0;
+        const amplitude = item.kind === "leg" ? .48 : .28;
+        item.bone.rotation.x = item.baseX + (walking ? Math.sin(phase + offset) * amplitude : 0);
+      }
+    }
   });
-  const skin="#c68e73",hood="#29232d",pants="#252630";
   return <group ref={hero} position={[0,0,7]}>
-    <group ref={body}>
-      <mesh position={[0,1.17,0]} castShadow><capsuleGeometry args={[.37,.68,8,16]}/><meshStandardMaterial color={hood} roughness={.88}/></mesh>
-      <mesh position={[0,1.45,.12]}><boxGeometry args={[.64,.2,.48]}/><meshStandardMaterial color="#39303b" roughness={.9}/></mesh>
-      <mesh position={[0,1.8,.03]} castShadow><sphereGeometry args={[.3,28,24]}/><meshStandardMaterial color={skin} roughness={.8}/></mesh>
-      <mesh position={[0,2.07,.02]}><sphereGeometry args={[.315,28,16,0,Math.PI*2,0,Math.PI*.56]}/><meshStandardMaterial color="#17161e" roughness={.9}/></mesh>
-      <mesh position={[0,2.18,.02]}><cylinderGeometry args={[.32,.32,.12,28]}/><meshStandardMaterial color="#17161e" roughness={.9}/></mesh>
-      <mesh position={[0,1.92,.285]}><boxGeometry args={[.3,.055,.025]}/><meshStandardMaterial color="#32242b"/></mesh>
-      {[-.105,.105].map(x=><group key={x}><mesh position={[x,1.84,.292]}><sphereGeometry args={[.025,10,10]}/><meshStandardMaterial color="#f4d8c6"/></mesh><mesh position={[x,1.84,.315]}><sphereGeometry args={[.012,8,8]}/><meshStandardMaterial color="#26202a"/></mesh></group>)}
-      <mesh position={[0,1.74,.29]}><sphereGeometry args={[.035,10,10]}/><meshStandardMaterial color="#9d665b"/></mesh>
-      <mesh position={[0,1.57,.29]}><boxGeometry args={[.16,.035,.025]}/><meshStandardMaterial color="#8c514b"/></mesh>
-      <mesh position={[0,1.12,.39]}><boxGeometry args={[.16,.12,.035]}/><meshStandardMaterial color="#181820"/></mesh>
-      {[-.23,.23].map(x=><mesh key={x} position={[x,1.12,.415]}><boxGeometry args={[.055,.16,.035]}/><meshStandardMaterial color="#b8a9a9"/></mesh>)}
-      <mesh position={[0,.89,.02]}><boxGeometry args={[.68,.22,.55]}/><meshStandardMaterial color="#34303a"/></mesh>
-      <group ref={leftArm} position={[-.43,1.48,0]}><mesh position={[0,-.28,0]} rotation={[0,0,-.12]}><capsuleGeometry args={[.13,.48,6,12]}/><meshStandardMaterial color={hood}/></mesh><mesh position={[-.02,-.58,.02]}><sphereGeometry args={[.12,12,12]}/><meshStandardMaterial color={skin}/></mesh></group>
-      <group ref={rightArm} position={[.43,1.48,0]}><mesh position={[0,-.28,0]} rotation={[0,0,.12]}><capsuleGeometry args={[.13,.48,6,12]}/><meshStandardMaterial color={hood}/></mesh><mesh position={[.02,-.58,.02]}><sphereGeometry args={[.12,12,12]}/><meshStandardMaterial color={skin}/></mesh></group>
-      <group ref={leftLeg} position={[-.2,.82,0]}><mesh position={[0,-.36,0]}><capsuleGeometry args={[.16,.52,6,12]}/><meshStandardMaterial color={pants}/></mesh><mesh position={[0,-.68,.12]}><boxGeometry args={[.34,.2,.58]}/><meshStandardMaterial color="#171820" roughness={.9}/></mesh></group>
-      <group ref={rightLeg} position={[.2,.82,0]}><mesh position={[0,-.36,0]}><capsuleGeometry args={[.16,.52,6,12]}/><meshStandardMaterial color={pants}/></mesh><mesh position={[0,-.68,.12]}><boxGeometry args={[.34,.2,.58]}/><meshStandardMaterial color="#171820" roughness={.9}/></mesh></group>
+    <group>
+      <primitive object={model}/>
     </group>
   </group>;
+}
+
+function BenchProp() {
+  const { scene } = useGLTF(BENCH_MODEL_URL);
+  const model = useMemo(() => {
+    const clone = SkeletonUtils.clone(scene) as THREE.Group;
+    const bounds = new THREE.Box3().setFromObject(clone);
+    const size = bounds.getSize(new THREE.Vector3());
+    const center = bounds.getCenter(new THREE.Vector3());
+    const scale = 2.7 / Math.max(size.x, size.z, .001);
+    clone.scale.setScalar(scale);
+    clone.position.set(-center.x * scale, -bounds.min.y * scale, -center.z * scale);
+    clone.traverse((object) => {
+      if ((object as THREE.Mesh).isMesh) {
+        (object as THREE.Mesh).castShadow = true;
+        (object as THREE.Mesh).receiveShadow = true;
+      }
+    });
+    return clone;
+  }, [scene]);
+  return <group position={[-8.5,0,-2.5]} rotation={[0,-.18,0]}><primitive object={model}/></group>;
 }
 
 function Scene({hero,walking}:{hero:React.RefObject<THREE.Group>;walking:boolean}) {
@@ -273,7 +347,7 @@ function Scene({hero,walking}:{hero:React.RefObject<THREE.Group>;walking:boolean
     <pointLight position={[0,7,9]} color="#ff9a6d" intensity={12} distance={25}/>
     <Terrain/><MountainRange/><Asphalt/><Building/>
     <Pump position={[-18.5,0,-5]}/><Pump position={[-10,0,-5]}/>
-    <RV/><Sedan/><WaterTower/><Windmill/>
+    <RV/><Sedan/><BenchProp/><WaterTower/><Windmill/>
     <UtilityPole position={[-30,0,-13]}/><UtilityPole position={[-2,0,-29]}/><UtilityPole position={[27,0,-19]}/><UtilityWire from={[-30,8,-13]} to={[-2,8,-29]}/><UtilityWire from={[-2,8,-29]} to={[27,8,-19]}/>
     <Character hero={hero} walking={walking}/>
     <ContactShadows position={[0,-.015,7]} opacity={.55} scale={16} blur={2.8} far={5}/>
@@ -299,6 +373,10 @@ function CameraRig({hero,keys,look,zoom,setWalking}:{hero:React.RefObject<THREE.
   });
   return null;
 }
+
+useGLTF.preload(JESSE_MODEL_URL);
+useGLTF.preload(BENCH_MODEL_URL);
+useGLTF.preload(ASPHALT_MODEL_URL);
 
 function World() {
   const [walking,setWalking]=useState(false);
