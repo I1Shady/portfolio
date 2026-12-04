@@ -4,7 +4,6 @@ import { Stars } from "@react-three/drei";
 import * as THREE from "three";
 import "./world.css";
 
-const V3 = (x:number,y:number,z:number): [number,number,number] => [x,y,z];
 
 function Neon({ position, size, color = "#c84cff", intensity = 3 }: { position:[number,number,number]; size:[number,number,number]; color?:string; intensity?:number }) {
   return <mesh position={position}>
