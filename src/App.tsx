@@ -16,7 +16,8 @@ function Model({url,position,rotation=[0,0,0],scale=1}:{url:string;position:[num
  const {scene}=useGLTF(url); return <primitive object={scene} position={position} rotation={rotation} scale={scale}/>;
 }
 function Person({walking,hero}:{walking:boolean;hero:React.RefObject<THREE.Vector3>}){
- const ref=useRef<THREE.Group>(null); const {scene,animations}=useGLTF(A.person); const {actions}=useAnimations(animations,ref);\n useFrame(()=>{if(ref.current)ref.current.position.copy(hero.current)});
+ const ref=useRef<THREE.Group>(null); const {scene,animations}=useGLTF(A.person); const {actions}=useAnimations(animations,ref);
+ useFrame(()=>{if(ref.current)ref.current.position.copy(hero.current)});
  useEffect(()=>{const names=walking?["walk","Walk"]:["idle","Idle"];const action=names.map(n=>actions[n]).find(Boolean)||Object.values(actions)[0];Object.values(actions).forEach(a=>a?.fadeOut(.15));action?.reset().fadeIn(.2).play();return()=>{action?.fadeOut(.15)}},[actions,walking]);
  return <group ref={ref} position={[0,0,4]} rotation={[0,Math.PI,0]}><primitive object={scene}/></group>;
 }
@@ -32,8 +33,8 @@ function Backdrop(){
 function Scene({walking,hero}:{walking:boolean;hero:React.RefObject<THREE.Vector3>}){
  return <><color attach="background" args={["#160d20"]}/><fog attach="fog" args={["#24132e",34,105]}/><ambientLight intensity={.35} color="#ad8ebd"/><hemisphereLight args={["#b9a2d5","#241822",1.2]}/><directionalLight position={[-16,22,12]} intensity={2.8} color="#ffc6a0" castShadow shadow-mapSize={[4096,4096]}/><pointLight position={[-13,6,-8]} color="#bd42ff" intensity={90} distance={36}/><pointLight position={[9,5,-11]} color="#d94cff" intensity={70} distance={34}/><pointLight position={[0,3,7]} color="#ff9a61" intensity={26} distance={24}/><Stars radius={150} depth={90} count={2400} factor={5} saturation={.55} fade/><Environment preset="night"/><Backdrop/><Ground/><Suspense fallback={null}><Model url={A.station} position={[-13,0,-13]} rotation={[0,Math.PI/2,0]} scale={1.1}/><Model url={A.car} position={[-8,0,-1.7]} rotation={[0,Math.PI,0]} scale={1.1}/><Model url={A.rv} position={[12,0,-13]} rotation={[0,-Math.PI/2,0]} scale={1.15}/><Model url={A.tower} position={[21,0,-22]} scale={1.3}/><Model url={A.mill} position={[2,0,-32]} scale={.72}/><Person walking={walking} hero={hero}/></Suspense></>;
 }
-function Camera({keys,look,zoom,setWalking,hero}:{keys:React.RefObject<Record<string,boolean>>;look:React.RefObject<{x:number;y:number}>;zoom:React.RefObject<number>;setWalking:(v:boolean)=>void}){
- const hero=useRef(new THREE.Vector3(0,0,4)),cam=useRef(new THREE.Vector3(0,7,23));
+function Camera({keys,look,zoom,setWalking,hero}:{keys:React.RefObject<Record<string,boolean>>;look:React.RefObject<{x:number;y:number}>;zoom:React.RefObject<number>;setWalking:(v:boolean)=>void;hero:React.RefObject<THREE.Vector3>}){
+ const cam=useRef(new THREE.Vector3(0,7,23));
  useFrame((s,d)=>{const k=keys.current,dx=Number(!!(k.d||k.arrowright))-Number(!!(k.a||k.arrowleft)),dz=Number(!!(k.s||k.arrowdown))-Number(!!(k.w||k.arrowup)),walk=!!(dx||dz);setWalking(walk);if(walk){hero.current.x=THREE.MathUtils.clamp(hero.current.x+dx*d*4,-19,19);hero.current.z=THREE.MathUtils.clamp(hero.current.z+dz*d*4,-2,14)}const yaw=look.current.x*.0014;cam.current.lerp(new THREE.Vector3(hero.current.x+Math.sin(yaw)*2,6.8+look.current.y*.004,hero.current.z+19+zoom.current),1-Math.exp(-d*2.7));s.camera.position.copy(cam.current);s.camera.lookAt(hero.current.x,2.4,-9)});
  return null;
 }
