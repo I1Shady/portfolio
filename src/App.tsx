@@ -38,7 +38,7 @@ function GasPumps() {
     {[-2.2,2.2].map((x,i)=><group key={i} position={[x,0,0]}>
       <mesh position={[0,1.2,0]} castShadow><boxGeometry args={[1.05,2.35,.8]}/><meshStandardMaterial color="#ded6d0" metalness=.25 roughness=.35/></mesh>
       <mesh position={[0,1.42,.42]}><boxGeometry args={[.72,.52,.035]}/><meshStandardMaterial color="#171d25" emissive="#43c7ff" emissiveIntensity=.8/></mesh>
-      <mesh position={[0,.55,.43]}><boxGeometry args={[.58,.5,.04]}/><meshStandardMaterial color="#b737ed" emissive="#9d20d4" emissiveIntensity=1.6/></mesh>
+      <mesh position={[0,.55,.43]}><boxGeometry args={[.58,.5,.04]}/><meshStandardMaterial color="#b737ed" emissive="#9d20d4" emissiveIntensity={1.6}/></mesh>
       <mesh position={[.62,1.12,.1]} rotation={[0,0,-.2]}><torusGeometry args={[.27,.045,8,18,Math.PI]}/><meshStandardMaterial color="#16151b" roughness=.4/></mesh>
       <mesh position={[.78,.65,.1]}><boxGeometry args={[.07,.95,.07]}/><meshStandardMaterial color="#17151b"/></mesh>
     </group>)}
@@ -77,8 +77,8 @@ function Sedan() {
     <mesh position={[0,1.37,1.43]} rotation={[.2,0,0]}><boxGeometry args={[2.7,.7,.08]}/><meshStandardMaterial color="#30313c" metalness=.6 roughness=.18/></mesh>
     <mesh position={[0,1.37,-2.05]} rotation={[-.2,0,0]}><boxGeometry args={[2.7,.7,.08]}/><meshStandardMaterial color="#252530" metalness=.6 roughness=.18/></mesh>
     {[-1.1,1.1].map(x=><group key={x}>{[-2,2].map(z=><group key={z} position={[x,.55,z]}><mesh rotation={[0,0,Math.PI/2]}><cylinderGeometry args={[.52,.52,.28,24]}/><meshStandardMaterial color="#0b0b10"/></mesh><mesh rotation={[0,0,Math.PI/2]}><cylinderGeometry args={[.28,.28,.3,20]}/><meshStandardMaterial color="#8c8b91" metalness=.85/></mesh></group>)}</group>)}
-    <Neon position={[-1.25,.78,3.34]} size={[.55,.16,.04]} color="#ff6a57" intensity=2.5/>
-    <Neon position={[1.25,.78,3.34]} size={[.55,.16,.04]} color="#ff6a57" intensity=2.5/>
+    <Neon position={[-1.25,.78,3.34]} size={[.55,.16,.04]} color="#ff6a57" intensity={2.5}/>
+    <Neon position={[1.25,.78,3.34]} size={[.55,.16,.04]} color="#ff6a57" intensity={2.5}/>
     <pointLight position={[0,.7,-3.7]} color="#fff0c4" intensity={7} distance={13}/>
   </group>;
 }
@@ -117,7 +117,7 @@ function UtilityPole({x,z}:{x:number;z:number}) {
 }
 function Hills() {
   const shapes=useMemo(()=>Array.from({length:18},(_,i)=>({x:(i-9)*9,h:8+(i*13)%10,z:-42-(i%3)*5})),[]);
-  return <group>{shapes.map((p,i)=><mesh key={i} position={[p.x,p.h/2-1,p.z]} rotation={[0,(i%2)*.3,0]}><coneGeometry args={[8,p.h,6]}/><meshStandardMaterial color={i%2?"#21192e":"#30203a"} flatShading roughness=1/></mesh>)}</group>;
+  return <group>{shapes.map((p,i)=><mesh key={i} position={[p.x,p.h/2-1,p.z]} rotation={[0,(i%2)*.3,0]}><coneGeometry args={[8,p.h,6]}/><meshStandardMaterial color={i%2?"#21192e":"#30203a"} flatShading roughness={1}/></mesh>)}</group>;
 }
 function CloudBank() {
   const clouds=[[-23,13,-37,1],[-17,16,-42,1.2],[-10,14,-48,1.5],[20,12,-43,1.2],[26,15,-38,1.4],[2,18,-55,1.7]] as const;
@@ -125,9 +125,9 @@ function CloudBank() {
 }
 function Moon() {
   return <group position={[11,15,-46]}>
-    <mesh><sphereGeometry args={[3.1,64,48]}/><meshStandardMaterial color="#f7b7d4" emissive="#ef86ba" emissiveIntensity=.6 roughness=1/></mesh>
+    <mesh><sphereGeometry args={[3.1,64,48]}/><meshStandardMaterial color="#f7b7d4" emissive="#ef86ba" emissiveIntensity=.6 roughness={1}/></mesh>
     <mesh scale={1.12}><sphereGeometry args={[3.1,32,24]}/><meshBasicMaterial color="#e86db8" transparent opacity=.09 side={THREE.BackSide}/></mesh>
-    <pointLight color="#d68cda" intensity=110 distance={85} decay=2/>
+    <pointLight color="#d68cda" intensity={110} distance={85} decay={2}/>
   </group>;
 }
 function WetRoad() {
@@ -141,7 +141,7 @@ function WetRoad() {
 function Shrubs() {
   const items=useMemo(()=>Array.from({length:90},(_,i)=>({x:((i*29)%480)/10-24,z:((i*47)%850)/10-42,s:.45+((i*7)%10)/10})),[]);
   return <group>{items.map((p,i)=><group key={i} position={[p.x,-.1,p.z]} scale={p.s}>
-    {Array.from({length:5},(_,j)=><mesh key={j} position={[(j-2)*.22,.22+(j%2)*.12,(j%3)*.1]} rotation={[0,0,(j-2)*-.2]}><coneGeometry args={[.18,.7,5]}/><meshStandardMaterial color={j%2?"#403343":"#56404b"} roughness=1/></mesh>)}
+    {Array.from({length:5},(_,j)=><mesh key={j} position={[(j-2)*.22,.22+(j%2)*.12,(j%3)*.1]} rotation={[0,0,(j-2)*-.2]}><coneGeometry args={[.18,.7,5]}/><meshStandardMaterial color={j%2?"#403343":"#56404b"} roughness={1}/></mesh>)}
   </group>)}</group>;
 }
 function HeroCharacter({root}:{root:RefObject<THREE.Group | null>}) {
@@ -160,13 +160,13 @@ function HeroCharacter({root}:{root:RefObject<THREE.Group | null>}) {
       <mesh position={[0,1.75,0]} castShadow><capsuleGeometry args={[.48,.95,8,16]}/><meshStandardMaterial color="#17141d" roughness=.92/></mesh>
       <mesh position={[0,1.7,.24]}><boxGeometry args={[.72,.82,.16]}/><meshStandardMaterial color="#542b32" roughness=.95/></mesh>
       <mesh position={[0,2.72,0]} castShadow><sphereGeometry args={[.37,32,24]}/><meshStandardMaterial color="#b77e69" roughness=.86/></mesh>
-      <mesh position={[0,2.95,-.01]}><sphereGeometry args={[.385,24,16,0,Math.PI*2,0,Math.PI*.48]}/><meshStandardMaterial color="#111018" roughness=1/></mesh>
+      <mesh position={[0,2.95,-.01]}><sphereGeometry args={[.385,24,16,0,Math.PI*2,0,Math.PI*.48]}/><meshStandardMaterial color="#111018" roughness={1}/></mesh>
       <mesh position={[0,3.12,0]} rotation={[0,0,-.05]}><cylinderGeometry args={[.39,.4,.12,24]}/><meshStandardMaterial color="#111018"/></mesh>
       <mesh position={[0,2.78,.34]}><boxGeometry args={[.28,.055,.05]}/><meshStandardMaterial color="#171018"/></mesh>
       <group ref={leftArm} position={[-.55,2.2,0]}><mesh position={[0,-.48,0]} rotation={[0,0,-.1]} castShadow><capsuleGeometry args={[.17,.82,6,10]}/><meshStandardMaterial color="#17141d"/></mesh><mesh position={[0,-.98,.02]}><sphereGeometry args={[.16,12,10]}/><meshStandardMaterial color="#b77e69"/></mesh></group>
       <group ref={rightArm} position={[.55,2.2,0]}><mesh position={[0,-.48,0]} rotation={[0,0,.1]} castShadow><capsuleGeometry args={[.17,.82,6,10]}/><meshStandardMaterial color="#17141d"/></mesh><mesh position={[0,-.98,.02]}><sphereGeometry args={[.16,12,10]}/><meshStandardMaterial color="#b77e69"/></mesh></group>
-      <group ref={leftLeg} position={[-.25,1.05,0]}><mesh position={[0,-.55,0]} castShadow><capsuleGeometry args={[.2,.95,6,10]}/><meshStandardMaterial color="#17151d" roughness=1/></mesh><mesh position={[0,-1.1,.18]} castShadow><boxGeometry args={[.42,.22,.68]}/><meshStandardMaterial color="#b1a3a0" roughness=.8/></mesh></group>
-      <group ref={rightLeg} position={[.25,1.05,0]}><mesh position={[0,-.55,0]} castShadow><capsuleGeometry args={[.2,.95,6,10]}/><meshStandardMaterial color="#17151d" roughness=1/></mesh><mesh position={[0,-1.1,.18]} castShadow><boxGeometry args={[.42,.22,.68]}/><meshStandardMaterial color="#b1a3a0" roughness=.8/></mesh></group>
+      <group ref={leftLeg} position={[-.25,1.05,0]}><mesh position={[0,-.55,0]} castShadow><capsuleGeometry args={[.2,.95,6,10]}/><meshStandardMaterial color="#17151d" roughness={1}/></mesh><mesh position={[0,-1.1,.18]} castShadow><boxGeometry args={[.42,.22,.68]}/><meshStandardMaterial color="#b1a3a0" roughness=.8/></mesh></group>
+      <group ref={rightLeg} position={[.25,1.05,0]}><mesh position={[0,-.55,0]} castShadow><capsuleGeometry args={[.2,.95,6,10]}/><meshStandardMaterial color="#17151d" roughness={1}/></mesh><mesh position={[0,-1.1,.18]} castShadow><boxGeometry args={[.42,.22,.68]}/><meshStandardMaterial color="#b1a3a0" roughness=.8/></mesh></group>
     </group>
   </group>;
 }
