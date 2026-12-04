@@ -1,16 +1,21 @@
-# 3D asset credits
+# 3D scene assets and provenance
 
-The scene streams these CC0 1.0 GLB assets from tevy.dev. The URLs are version-pinned where the publisher provides a versioned path.
+The current cinematic roadside scene is authored directly in `src/App.tsx` with Three.js / React Three Fiber geometry and materials.
 
-| Scene asset | Source | License |
-|---|---|---|
-| Fuel station canopy | https://tevy.dev/models/fuel-station | CC0 1.0 |
-| Family sedan | https://tevy.dev/models/family-sedan | CC0 1.0 |
-| Travel trailer / RV | https://tevy.dev/models/travel-trailer | CC0 1.0 |
-| Rooftop water tower | https://tevy.dev/models/roof-water-tower | CC0 1.0 |
-| Tower windmill | https://tevy.dev/models/windmill | CC0 1.0 |
-| Rigged casual walker (idle / walk / wave / look-around) | https://tevy.dev/models/casual-walker | CC0 1.0 |
+## No remote model dependencies
 
-The GLB assets are loaded at runtime through Three.js GLTFLoader via React Three Fiber's `useGLTF`. The road, puddles, mountains, moon, lighting and interface are authored in this repository.
+The previous implementation referenced unverified `tevy.dev/models/.../lod0.glb` URLs. Those URLs could not be verified and have been removed. The scene no longer relies on them or on a remote HDR environment preset.
 
-If an upstream asset URL changes or its host is unavailable, the corresponding model will not load. For production resilience, vendor the licensed GLBs into `public/models/` and update the paths to local files.
+## Authored scene elements
+
+- Fuel stop: separate foundation, occupied facade, roof, recessed window bays, canopy, entrance, lit sign and two fuel dispensers
+- Traveler: original procedural character with a beanie, hoodie, face details, articulated arms and legs, and idle / walk motion
+- Vehicles: authored sedan and RV forms with glazing, wheels, lights, trim and rooftop equipment
+- Landmark props: water tower, rotating windmill, utility poles and overhead lines
+- Environment: displaced terrain, layered mountain silhouettes, gradient sky, moon, stars, fog, asphalt grain, lane markings and reflective puddles
+
+## External asset catalog research
+
+Polyfork's public catalog documents GLB delivery at `https://polyfork.dev/cdn/{id}.glb`; its public listing marks several directly relevant hero assets (camper van, gas pump, rooftop water tower, station wagon and windmill) as Pro rather than free. No paid asset or API key is assumed by this repository. If those assets are licensed by the project owner later, they can replace the authored equivalents after their dimensions, palette and preview renders are checked.
+
+The custom scene uses no external model files, no asset API key, and no external environment-map fetch at runtime.

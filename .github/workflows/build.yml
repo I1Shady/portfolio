@@ -1,7 +1,11 @@
 name: Build portfolio
 on:
   push:
-    branches: [main, cinematic-reference-rebuild]
+    branches:
+      - main
+      - "rebuild/**"
+      - "fix/**"
+      - "feat/**"
   pull_request:
     branches: [main]
 jobs:
