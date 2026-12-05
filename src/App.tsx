@@ -162,8 +162,7 @@ export default function App() {
         <button className="hotspot station" onClick={() => open("skills")} aria-label="Explore skills"><span>Explore <small>My skills</small></span></button>
       </div>
 
-      <div className="scene-hints"><span><b>W A S D</b> Move</span><span>◉　Look Around</span></div>
-      <div className="scene-scroll-hint"><span>Scroll to explore</span><i /></div>
+      <div className="scene-explore-hint"><span className="explore-line" /><span>EXPLORE THE SCENE</span><b>·</b><span>CLICK ANY OBJECT</span><span className="explore-line" /></div>
 
       {panel && (
         <div className="page-overlay" role="dialog" aria-modal="true" aria-label={panel === "about" ? "About Younes" : "Contact Younes"}>
