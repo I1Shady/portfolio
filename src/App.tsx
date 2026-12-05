@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { ArrowDownRight, ArrowLeft, ArrowUpRight, Github, Code2, Terminal, Shield, ChartNoAxesCombined, Globe, Layers3 } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Code2, Terminal, Shield, BarChart3 } from "lucide-react";
 import "./world.css";
 
 type Panel = "about" | "contact" | null;
@@ -37,7 +37,7 @@ const skillGroups = [
   { icon: Code2, title: "Development", description: "Building interfaces, applications and practical tools.", skills: ["JavaScript", "TypeScript", "React", "Node.js", "Python"] },
   { icon: Terminal, title: "Systems & Tooling", description: "Working close to the system and automating workflows.", skills: ["Linux", "Bash", "Git", "Go", "Rust"] },
   { icon: Shield, title: "Web Security", description: "Exploring application security and testing web systems.", skills: ["Web Pentesting", "Burp Suite", "Reconnaissance", "OWASP"] },
-  { icon: ChartNoAxesCombined, title: "Trading", description: "Market structure, journaling and systematic review.", skills: ["Technical Analysis", "Price Action", "Trade Journaling"] }
+  { icon: BarChart3, title: "Trading", description: "Market structure, journaling and systematic review.", skills: ["Technical Analysis", "Price Action", "Trade Journaling"] }
 ];
 
 function SiteHeader({ active, onNavigate }: { active: Section; onNavigate: (section: Section) => void }) {
