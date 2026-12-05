@@ -3,7 +3,7 @@
 html,body,#root{margin:0;width:100%;min-height:100%;font-family:Manrope,system-ui,sans-serif}
 body{overflow:hidden;background:#100b18}
 button{font:inherit}
-.portfolio-scene{position:relative;width:100%;height:100svh;min-height:560px;overflow:hidden;color:#fff;background:#170f20 url('/portfolio-background.webp') center center/cover no-repeat}
+.portfolio-scene{position:relative;width:100%;height:100svh;min-height:560px;overflow:hidden;color:#fff;background:#170f20 url('/Jesse%20Pinkman%20Under%20the%20Neon%20Moon.png') center center/cover no-repeat}
 .scene-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(15,8,22,.15),transparent 43%),linear-gradient(0deg,rgba(10,6,14,.32),transparent 25%)}
 .scene-header{position:absolute;z-index:5;top:0;left:0;right:0;height:88px;padding:0 2.8%;display:flex;align-items:center;justify-content:space-between}
 .scene-logo{border:0;border-bottom:1px solid #fff;background:transparent;color:#fff;font-size:29px;font-weight:800;letter-spacing:-1.8px;cursor:pointer;padding:0 2px 3px}
