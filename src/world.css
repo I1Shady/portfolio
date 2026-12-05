@@ -48,3 +48,12 @@ button{font:inherit}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 @media(max-width:850px){.scene-header{height:74px;padding:0 4%}.scene-nav{gap:17px}.scene-nav button{font-size:13px}.hero-copy{top:23%;width:46vw}.hero-copy h1{font-size:clamp(48px,7vw,68px)}.hero-tagline{margin:25px 0 32px}.hotspot.jesse{left:42%;width:19%}.hotspot.rv{left:59%;width:39%}}
 @media(max-width:600px){.portfolio-scene{min-height:520px;background-position:58% center}.scene-header{height:65px}.scene-logo{font-size:23px}.menu-toggle{display:block;margin-left:auto;margin-right:12px;border:1px solid #ffffff70;border-radius:8px;background:#160e20a8;color:#fff;padding:7px 10px}.scene-nav{display:none;position:absolute;right:4%;top:60px;padding:13px 18px;border:1px solid #ffffff30;border-radius:12px;background:rgba(20,10,27,.94);flex-direction:column;align-items:stretch;gap:5px}.scene-nav.is-open{display:flex}.scene-nav button{text-align:left;font-size:13px}.hero-copy{left:6%;top:20%;width:87%;max-width:400px}.hero-hello{font-size:15px}.hero-copy h1{font-size:clamp(44px,11vw,62px);margin:17px 0 10px}.hero-roles{font-size:14px}.hero-roles i{padding:0 5px}.hero-tagline{font-size:13px;margin:20px 0 25px}.hero-explore{font-size:12px;padding:12px 18px}.scene-hints{left:5%;bottom:16px;gap:10px;font-size:9px}.scene-hints b{letter-spacing:1px;margin-right:4px;padding:4px}.scene-scroll-hint{display:none}.hotspot.jesse{left:37%;top:27%;width:24%;height:54%}.hotspot.rv{left:55%;top:38%;width:42%;height:35%}.hotspot.saul{right:0;top:10%;width:20%;height:30%}.hotspot.station{width:18%;height:28%}.page-overlay{padding:85px 5% 30px;background:rgba(12,7,18,.78)}.page-card{padding:27px 23px}.page-card h2{font-size:38px}.page-card>p{font-size:13px}.page-card li{font-size:12px}.panel-close{top:2%;right:5%;width:36px;height:36px}}
+
+/* The supplied artwork already contains the logo, navigation, hero copy and bottom hints.
+   Keep the real controls aligned over those areas without rendering duplicate text. */
+.scene-logo{color:transparent;border-bottom-color:transparent;text-shadow:none}
+.scene-nav button{color:transparent;border-bottom-color:transparent;text-shadow:none}
+.scene-nav button:hover,.scene-nav button.active{color:transparent;border-color:transparent}
+.hero-copy{opacity:0}
+.scene-hints,.scene-scroll-hint{opacity:0;pointer-events:none}
+.scene-logo:focus-visible,.scene-nav button:focus-visible,.hero-explore:focus-visible{outline:2px solid #f08be8;outline-offset:4px}
