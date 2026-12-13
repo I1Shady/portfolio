@@ -2,6 +2,10 @@
 
 A personal portfolio focused on web security, bug bounty practice, automation, and software development.
 
+## Preview
+
+![Portfolio — Home Page](./public/portfolio.png)
+
 ## Stack
 
 - React + TypeScript
