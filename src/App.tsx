@@ -17,6 +17,14 @@ const projects = [
   },
   {
     number: "02",
+    name: "TheLab",
+    category: "ENGINEERING · KNOWLEDGE",
+    description: "A developer's engineering journal for documenting projects, technical decisions, debugging investigations, code reviews, optimizations and lessons learned.",
+    tags: ["React", "TypeScript", "Vite", "React Router", "Tailwind CSS"],
+    href: "https://github.com/I1Shady/theLab"
+  },
+  {
+    number: "03",
     name: "Personal Portfolio",
     category: "CREATIVE DEVELOPMENT",
     description: "An interactive portfolio built around a cinematic visual identity, custom artwork and a mix of immersive and editorial page layouts.",
@@ -24,7 +32,7 @@ const projects = [
     href: "https://github.com/I1Shady/portfolio"
   },
   {
-    number: "03",
+    number: "04",
     name: "Security & Automation",
     category: "SECURITY · TOOLING",
     description: "A collection of experiments and tools for web security testing, reconnaissance and automating repetitive technical workflows.",
